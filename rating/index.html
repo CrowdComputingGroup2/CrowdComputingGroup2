@@ -98,6 +98,7 @@
           <a id="openFull" target="_blank" class="small">open full size ↗</a>
         </div>
         <div class="imgbox"><img id="img" alt="Book image to rate"></div>
+        <div class="warnbox" id="imgErr" hidden></div>
         <div class="meta" id="meta"></div>
       </div>
       <div class="panel">
@@ -380,7 +381,13 @@ function renderChecks() {
 function render() {
   const id = items[cur], p = pool[id], it = itemState(id);
   renderTabs();
-  $("img").src = "../" + p.image_file; $("openFull").href = "../" + p.image_file;
+  const src = new URL("../" + p.image_file, location.href).href;
+  $("imgErr").hidden = true;
+  $("img").onerror = () => {
+    $("imgErr").hidden = false;
+    $("imgErr").innerHTML = `The image did not load from <code>${esc(src)}</code>.<br>Open the page in a normal browser (Chrome, Safari, Firefox) after starting <code>python3 rating/serve.py</code>, not in a VS Code preview tab.`;
+  };
+  $("img").src = src; $("openFull").href = src;
   setZoom(1);
   $("meta").textContent = `${id} · book ${p.book_id} · ${p.year || "year unknown"} · pool type: ${p.image_type}`;
   $("prev").textContent = p.prev_text || "(none)";
