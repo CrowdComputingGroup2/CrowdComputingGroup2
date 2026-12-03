@@ -4,13 +4,15 @@ A local web page for building the ground truth: mark the errors in each AI descr
 
 ## Start
 
-From the repo root:
-
 ```
-python3 -m http.server 8000
+python3 rating/serve.py
 ```
 
-Open http://localhost:8000/rating/, pick your slot (A–E), and enter your name. Each slot has five different items:
+This works from any folder if you give the path to `serve.py`. It serves the repo on your own machine only and opens http://localhost:8000/rating/ in your browser. If port 8000 is taken, add another port number: `python3 rating/serve.py 8001`.
+
+(Plain `python3 -m http.server` also works, but only if you start it in the repo root. Started anywhere else, `/rating/` gives a 404.)
+
+Pick your slot (A–E), and enter your name. Each slot has five different items:
 
 | Slot | Items |
 |------|-------|
