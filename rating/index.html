@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluent but Wrong: ground-truth rating</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #fff; --ink: #1d1d1b; --muted: #6b6a66; --line: #dddbd5;
+    --accent: #2f5d8a; --ok: #2e7d4f; --bad: #b3261e; --warn: #9a6700; --mark: #ffd8d4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 16px; margin: 0 12px 0 0; }
+  header .spacer { flex: 1; }
+  button, select, input[type=text], textarea { font: inherit; }
+  button { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.small { padding: 1px 7px; font-size: 13px; }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tabs button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tabs button .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 6px; background: var(--line); }
+  .tabs button .dot.done { background: var(--ok); }
+  main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(380px, 1fr); gap: 16px; padding: 16px; }
+  main > section:first-child { position: sticky; top: 64px; align-self: start; max-height: calc(100vh - 80px); overflow: auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } main > section:first-child { position: static; max-height: none; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+  .panel h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+  .panel + .panel { margin-top: 16px; }
+  .imgbox { overflow: auto; max-height: 62vh; border: 1px solid var(--line); border-radius: 6px; background: #eee; }
+  .imgbox img { display: block; width: 100%; image-rendering: auto; }
+  .zoom { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+  .meta { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .alt { font-size: 16px; line-height: 1.65; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fcfcfa; user-select: text; }
+  .alt mark { background: var(--mark); border-bottom: 2px solid var(--bad); padding: 0 1px; }
+  .en { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  details { margin-top: 8px; }
+  details summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+  details .ctx { font-size: 13px; white-space: pre-wrap; background: #fafaf8; border: 1px solid var(--line); border-radius: 6px; padding: 8px; max-height: 220px; overflow: auto; }
+  label.row { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  .err { border: 1px solid var(--line); border-left: 4px solid var(--bad); border-radius: 6px; padding: 8px; margin: 8px 0; }
+  .err .span { font-style: italic; }
+  .err .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .err input, .err select, .err textarea, textarea.note { width: 100%; }
+  .claim { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; padding: 6px 0; border-top: 1px solid var(--line); }
+  .claim:first-child { border-top: none; }
+  .claim textarea { width: 100%; min-height: 2.4em; resize: vertical; font-size: 14px; border: 1px solid transparent; background: transparent; }
+  .claim textarea:focus { border-color: var(--line); background: #fff; }
+  .claim .verdict { display: flex; gap: 2px; flex-wrap: wrap; justify-content: flex-end; }
+  .verdict button.on.correct { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .verdict button.on.error { background: var(--bad); color: #fff; border-color: var(--bad); }
+  .verdict button.on.unsure { background: var(--warn); color: #fff; border-color: var(--warn); }
+  .hint { font-size: 13px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .status { font-size: 13px; color: var(--muted); }
+  .warnbox { background: #fff4e5; border: 1px solid #f0c987; border-radius: 6px; padding: 8px 10px; font-size: 13px; margin-top: 8px; }
+  #setup { max-width: 560px; margin: 60px auto; }
+  #setup .panel { padding: 24px; }
+  dialog { border: 1px solid var(--line); border-radius: 8px; max-width: 700px; }
+</style>
+</head>
+<body>
+
+<div id="setup" hidden>
+  <div class="panel">
+    <h2>Who is rating?</h2>
+    <p>Pick your rater slot. Each slot has its own five items, so make sure no two people pick the same one.</p>
+    <label class="row">Slot <select id="slotSel"></select></label>
+    <label class="row">Your name <input type="text" id="nameIn" placeholder="e.g. Nicholas"></label>
+    <p><button class="primary" id="startBtn">Start rating</button></p>
+    <p class="hint">Your work saves automatically in this browser. Use <b>Export</b> when you are done, and put the file in <code>rating/ratings/</code>.</p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>Fluent but Wrong: ground truth</h1>
+    <div class="tabs" id="tabs"></div>
+    <div class="spacer"></div>
+    <span class="status" id="who"></span>
+    <button id="guideBtn">Guide</button>
+    <button id="importBtn">Import</button>
+    <button class="primary" id="exportBtn">Export</button>
+    <input type="file" id="importFile" accept=".json" hidden>
+  </header>
+  <main>
+    <section>
+      <div class="panel">
+        <h2>Image</h2>
+        <div class="zoom">
+          <button class="small" data-z="-">−</button>
+          <span id="zoomLbl">100%</span>
+          <button class="small" data-z="+">+</button>
+          <button class="small" data-z="0">fit</button>
+          <a id="openFull" target="_blank" class="small">open full size ↗</a>
+        </div>
+        <div class="imgbox"><img id="img" alt="Book image to rate"></div>
+        <div class="meta" id="meta"></div>
+      </div>
+      <div class="panel">
+        <h2>Book context</h2>
+        <details><summary>Text before the image</summary><div class="ctx" id="prev"></div></details>
+        <details><summary>Text after the image</summary><div class="ctx" id="next"></div></details>
+        <p class="hint" id="ctxNote"></p>
+      </div>
+    </section>
+
+    <section>
+      <div class="panel">
+        <h2>1 · AI description</h2>
+        <div class="alt" id="alt"></div>
+        <details><summary>Machine translation (English, for reference only)</summary><div class="en" id="en"></div></details>
+        <p style="margin:10px 0 0">
+          <button id="markBtn">Mark selected text as error</button>
+          <button id="omitBtn">Add something the description left out</button>
+        </p>
+        <p class="hint">Select words in the description above, then click <i>Mark selected text as error</i>.</p>
+        <div id="errors"></div>
+      </div>
+
+      <div class="panel">
+        <h2>2 · Claims</h2>
+        <p class="hint">The description is split into claims. Fix the split if it is wrong (edit, merge, split at the cursor), then judge each claim against the image. A claim with a marked error is set to <i>error</i> for you.</p>
+        <div id="claims"></div>
+        <p style="margin:6px 0 0"><button class="small" id="resetClaims">Re-split from description</button></p>
+      </div>
+
+      <div class="panel">
+        <h2>3 · Image category</h2>
+        <div class="grid2">
+          <label>Category
+            <select id="category">
+              <option value="">— choose —</option>
+              <option value="title_page">Title page</option>
+              <option value="cover">Cover (binding)</option>
+              <option value="illustration">Illustration (drawing, engraving, etching)</option>
+              <option value="portrait">Portrait</option>
+              <option value="ornament">Ornament, vignette, emblem</option>
+              <option value="figure">Figure (diagram, map, chart, music)</option>
+              <option value="photo">Photograph</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label>Is the first-word type label right? (<span id="labelWord"></span>)
+            <select id="labelOk">
+              <option value="">— choose —</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </label>
+        </div>
+        <label class="row" style="margin-top:6px">Contains text printed in the image <select id="hasText"><option value="">—</option><option value="yes">yes</option><option value="no">no</option></select></label>
+      </div>
+
+      <div class="panel">
+        <h2>4 · Overall</h2>
+        <div class="grid2">
+          <label>Overall the description is
+            <select id="overall">
+              <option value="">— choose —</option>
+              <option value="correct">Correct</option>
+              <option value="minor">Minor errors only</option>
+              <option value="major">At least one major error</option>
+            </select>
+          </label>
+          <label>How hard to verify? (1 easy, 5 very hard)
+            <select id="difficulty"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+          </label>
+        </div>
+        <p class="hint" style="margin:10px 0 4px">What makes it hard to verify?</p>
+        <div class="chips" id="hardChips"></div>
+        <p class="hint" style="margin:10px 0 4px">Notes</p>
+        <textarea class="note" id="notes" rows="3" placeholder="Anything the group should know about this item"></textarea>
+        <p style="margin-top:10px"><label class="row"><input type="checkbox" id="done"> This item is finished</label></p>
+        <div id="checks"></div>
+        <p><button id="prevBtn">← Previous</button> <button id="nextBtn">Next →</button></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="guide">
+  <h2>How to rate</h2>
+  <ol>
+    <li><b>Look at the image first</b>, zoomed in. Read the printed text yourself before you read the AI description.</li>
+    <li><b>Mark every error</b>: select the wrong words and click <i>Mark selected text as error</i>. Pick a type and write what it should say.
+      Use <i>Add something the description left out</i> for omissions (no text to select).</li>
+    <li><b>Judge every claim</b>: correct, error, or can't tell. "Can't tell" is for things you cannot check from the image, not for things you did not look at.</li>
+    <li><b>Category, overall verdict, difficulty.</b> Then tick <i>finished</i>.</li>
+    <li><b>Export</b> and put the file in <code>rating/ratings/</code> in the repo.</li>
+  </ol>
+  <h3>Error types</h3>
+  <div id="typeGuide"></div>
+  <p><button id="closeGuide">Close</button></p>
+</dialog>
+
+<script>
+const ERROR_TYPES = [
+  ["misread_text", "Misread text", "Quoted text differs from what is printed (wrong letters, words, numbers)."],
+  ["missing_text", "Text left out", "Part of the printed text is skipped in the transcription."],
+  ["invented_text", "Invented text", "Quoted text that is not printed in the image at all."],
+  ["invented_content", "Invented content", "Describes an object, person or detail that is not in the image."],
+  ["wrong_attribute", "Wrong attribute", "Something real, but with the wrong colour, number, position, size or style."],
+  ["wrong_identification", "Wrong identification", "Says what something is, and it is something else (wrong person, animal, scene)."],
+  ["omission", "Omission (visual)", "Important visual content the description does not mention."],
+  ["wrong_type_label", "Wrong type label", "The first word (Kaft, Tekening, Ets, ...) is wrong."],
+  ["other", "Other", "Anything else; explain in the note."],
+];
+const HARD_FACTORS = [
+  ["small_print", "Small print"], ["archaic", "Archaic spelling or typeface"], ["low_quality", "Blurry or low resolution"],
+  ["foreign", "Latin / French / other language"], ["complex_scene", "Busy or complex scene"],
+  ["subjective", "Interpretation is subjective"], ["long_text", "Lots of text"],
+];
+const STORE = "fbw_rating_v1";
+
+let pool = {}, assignments = {}, state = null, items = [], cur = 0, zoom = 1;
+const $ = id => document.getElementById(id);
+
+// ---------- CSV ----------
+function parseCSV(text) {
+  const rows = []; let row = [], field = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+      else field += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); rows.push(row); row = []; field = "";
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  const head = rows.shift();
+  return rows.filter(r => r.length === head.length).map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+}
+
+// ---------- claims ----------
+// Split at commas/colons that are outside double quotes; a quoted transcription stays one claim.
+function splitClaims(alt) {
+  const parts = []; let buf = "", inQ = false;
+  const open = new Set(['"', "“", "„"]), close = new Set(['"', "”"]);
+  for (const ch of alt) {
+    if (!inQ && open.has(ch)) inQ = true;
+    else if (inQ && close.has(ch)) inQ = false;
+    if (!inQ && (ch === "," || ch === ";")) { if (buf.trim()) parts.push(buf.trim()); buf = ""; continue; }
+    buf += ch;
+  }
+  if (buf.trim()) parts.push(buf.trim().replace(/\.$/, ""));
+  // Glue "met de tekst:" onto the quote that follows it.
+  const out = [];
+  for (const p of parts) {
+    if (out.length && /:\s*$/.test(out[out.length - 1])) out[out.length - 1] += " " + p;
+    else out.push(p);
+  }
+  return out.map(t => ({ text: t, verdict: "", auto: false }));
+}
+
+// ---------- state ----------
+function blankItem(id) {
+  return { item_id: id, errors: [], claims: splitClaims(pool[id].alt_text), category: "", label_ok: "",
+           has_text: "", overall: "", difficulty: "", hard: [], notes: "", done: false, updated: null };
+}
+function save() { localStorage.setItem(STORE, JSON.stringify(state)); }
+function itemState(id) { if (!state.items[id]) state.items[id] = blankItem(id); return state.items[id]; }
+function touch(it) { it.updated = new Date().toISOString(); save(); renderTabs(); renderChecks(); }
+
+// ---------- render ----------
+function renderTabs() {
+  $("tabs").innerHTML = "";
+  items.forEach((id, i) => {
+    const b = document.createElement("button");
+    b.className = i === cur ? "active" : "";
+    const it = state.items[id];
+    b.innerHTML = `${id} <span class="dot ${it && it.done ? "done" : ""}"></span>`;
+    b.onclick = () => { cur = i; render(); };
+    $("tabs").appendChild(b);
+  });
+}
+
+function renderAlt(it, alt) {
+  const el = $("alt"); el.innerHTML = "";
+  const spans = it.errors.filter(e => e.start != null).sort((a, b) => a.start - b.start);
+  let pos = 0;
+  for (const e of spans) {
+    if (e.start < pos) continue;
+    el.appendChild(document.createTextNode(alt.slice(pos, e.start)));
+    const m = document.createElement("mark"); m.textContent = alt.slice(e.start, e.end); m.title = e.type;
+    el.appendChild(m); pos = e.end;
+  }
+  el.appendChild(document.createTextNode(alt.slice(pos)));
+}
+
+function renderErrors(it) {
+  const box = $("errors"); box.innerHTML = "";
+  it.errors.forEach((e, idx) => {
+    const d = document.createElement("div"); d.className = "err";
+    const opts = ERROR_TYPES.map(([k, l]) => `<option value="${k}" ${e.type === k ? "selected" : ""}>${l}</option>`).join("");
+    d.innerHTML = `
+      <div><b>Error ${idx + 1}</b> · ${e.start != null ? `<span class="span">“${esc(e.span)}”</span>` : "<i>omission, no text to select</i>"}
+        <button class="small" style="float:right" data-del>remove</button></div>
+      <div class="fields">
+        <label>Type<select data-f="type"><option value="">— choose —</option>${opts}</select></label>
+        <label>Severity<select data-f="severity"><option value="">—</option>
+          <option value="minor" ${e.severity === "minor" ? "selected" : ""}>Minor (small detail)</option>
+          <option value="major" ${e.severity === "major" ? "selected" : ""}>Major (misleads the reader)</option></select></label>
+        <label style="grid-column:1/-1">${e.start != null ? "What it should say / what is really there" : "What is missing"}
+          <input type="text" data-f="correction" value="${esc(e.correction || "")}"></label>
+      </div>`;
+    d.querySelectorAll("[data-f]").forEach(inp => inp.oninput = () => {
+      e[inp.dataset.f] = inp.value; if (inp.dataset.f === "type") syncClaims(it); touch(it);
+    });
+    d.querySelector("[data-del]").onclick = () => { it.errors.splice(idx, 1); syncClaims(it); touch(it); render(); };
+    box.appendChild(d);
+  });
+}
+
+// A claim containing a marked error span is an error claim.
+function syncClaims(it) {
+  const alt = pool[it.item_id].alt_text;
+  for (const c of it.claims) {
+    const at = alt.indexOf(c.text);
+    const hit = at >= 0 && it.errors.some(e => e.start != null && e.start < at + c.text.length && e.end > at);
+    if (hit) { c.verdict = "error"; c.auto = true; }
+    else if (c.auto) { c.verdict = ""; c.auto = false; }
+  }
+  renderClaims(it);
+}
+
+function renderClaims(it) {
+  const box = $("claims"); box.innerHTML = "";
+  it.claims.forEach((c, idx) => {
+    const d = document.createElement("div"); d.className = "claim";
+    d.innerHTML = `<textarea rows="2">${esc(c.text)}</textarea>
+      <div class="verdict">
+        ${["correct", "error", "unsure"].map(v => `<button class="small ${v} ${c.verdict === v ? "on" : ""}" data-v="${v}">${v === "unsure" ? "can't tell" : v}</button>`).join("")}
+        <button class="small" data-act="split" title="Split at the cursor">split</button>
+        ${idx < it.claims.length - 1 ? `<button class="small" data-act="merge" title="Merge with next claim">merge ↓</button>` : ""}
+      </div>`;
+    const ta = d.querySelector("textarea");
+    ta.oninput = () => { c.text = ta.value; touch(it); };
+    d.querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+      c.verdict = c.verdict === b.dataset.v ? "" : b.dataset.v; c.auto = false; touch(it); renderClaims(it);
+    });
+    const sp = d.querySelector("[data-act=split]");
+    sp.onmousedown = e => e.preventDefault();
+    sp.onclick = () => {
+      const p = ta.selectionStart; if (!p || p >= c.text.length) return;
+      it.claims.splice(idx, 1, { text: c.text.slice(0, p).trim(), verdict: "", auto: false }, { text: c.text.slice(p).trim(), verdict: "", auto: false });
+      syncClaims(it); touch(it);
+    };
+    const mg = d.querySelector("[data-act=merge]");
+    if (mg) mg.onclick = () => {
+      const n = it.claims[idx + 1];
+      it.claims.splice(idx, 2, { text: c.text + ", " + n.text, verdict: "", auto: false });
+      syncClaims(it); touch(it);
+    };
+    box.appendChild(d);
+  });
+}
+
+function renderChecks() {
+  const it = state.items[items[cur]]; if (!it) return;
+  const miss = [];
+  if (it.claims.some(c => !c.verdict)) miss.push("some claims have no verdict");
+  if (it.errors.some(e => !e.type)) miss.push("an error has no type");
+  if (!it.category) miss.push("no category");
+  if (!it.label_ok) miss.push("type label not checked");
+  if (!it.overall) miss.push("no overall verdict");
+  if (!it.difficulty) miss.push("no difficulty");
+  if (it.overall === "correct" && it.errors.length) miss.push("overall is 'correct' but errors are marked");
+  if (it.claims.some(c => c.verdict === "error") && !it.errors.length) miss.push("a claim is 'error' but no error is described");
+  $("checks").innerHTML = it.done && miss.length ? `<div class="warnbox">Marked finished, but: ${miss.join("; ")}.</div>` : "";
+}
+
+function render() {
+  const id = items[cur], p = pool[id], it = itemState(id);
+  renderTabs();
+  $("img").src = "../" + p.image_file; $("openFull").href = "../" + p.image_file;
+  setZoom(1);
+  $("meta").textContent = `${id} · book ${p.book_id} · ${p.year || "year unknown"} · pool type: ${p.image_type}`;
+  $("prev").textContent = p.prev_text || "(none)";
+  $("next").textContent = p.next_text || "(none)";
+  $("ctxNote").textContent = /Colofon|Dit ebook is gebaseerd/.test(p.next_text) ? "Note: the 'after' text here is mostly the DBNL ebook colophon, not page text." : "";
+  renderAlt(it, p.alt_text);
+  $("en").textContent = (p.alt_text_en_machine || "(no translation)") + (p.translation_note ? `  [${p.translation_note}]` : "");
+  $("labelWord").textContent = p.alt_text.split(/[ ,]/)[0];
+  renderErrors(it); renderClaims(it);
+  for (const k of ["category", "overall", "difficulty", "notes"]) $(k).value = it[k];
+  $("labelOk").value = it.label_ok; $("hasText").value = it.has_text; $("done").checked = it.done;
+  $("hardChips").innerHTML = HARD_FACTORS.map(([k, l]) => `<label class="row"><input type="checkbox" value="${k}" ${it.hard.includes(k) ? "checked" : ""}> ${l}</label>`).join("");
+  $("hardChips").querySelectorAll("input").forEach(cb => cb.onchange = () => {
+    it.hard = [...$("hardChips").querySelectorAll("input:checked")].map(x => x.value); touch(it);
+  });
+  $("prevBtn").disabled = cur === 0; $("nextBtn").disabled = cur === items.length - 1;
+  renderChecks();
+}
+
+function setZoom(z) {
+  zoom = Math.max(1, Math.min(6, z));
+  $("img").style.width = (zoom * 100) + "%"; $("zoomLbl").textContent = Math.round(zoom * 100) + "%";
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+// ---------- actions ----------
+function wire() {
+  document.querySelectorAll("[data-z]").forEach(b => b.onclick = () =>
+    setZoom(b.dataset.z === "+" ? zoom * 1.5 : b.dataset.z === "-" ? zoom / 1.5 : 1));
+
+  $("markBtn").onclick = () => {
+    const sel = window.getSelection(); const el = $("alt");
+    if (!sel.rangeCount || sel.isCollapsed || !el.contains(sel.anchorNode) || !el.contains(sel.focusNode)) {
+      alert("First select the wrong words in the AI description."); return;
+    }
+    const r = sel.getRangeAt(0), pre = document.createRange();
+    pre.selectNodeContents(el); pre.setEnd(r.startContainer, r.startOffset);
+    const start = pre.toString().length, span = r.toString(), end = start + span.length;
+    const it = itemState(items[cur]);
+    if (it.errors.some(e => e.start != null && e.start < end && e.end > start)) { alert("That overlaps an error you already marked."); return; }
+    it.errors.push({ start, end, span, type: "", severity: "", correction: "" });
+    sel.removeAllRanges(); syncClaims(it); touch(it); render();
+  };
+  $("omitBtn").onclick = () => {
+    const it = itemState(items[cur]);
+    it.errors.push({ start: null, end: null, span: "", type: "omission", severity: "", correction: "" });
+    touch(it); render();
+  };
+  $("resetClaims").onclick = () => {
+    if (!confirm("Replace the claims with a fresh split? Your claim verdicts are lost.")) return;
+    const it = itemState(items[cur]); it.claims = splitClaims(pool[it.item_id].alt_text); syncClaims(it); touch(it);
+  };
+  for (const [elId, key] of [["category", "category"], ["labelOk", "label_ok"], ["hasText", "has_text"], ["overall", "overall"], ["difficulty", "difficulty"], ["notes", "notes"]])
+    $(elId).oninput = () => { const it = itemState(items[cur]); it[key] = $(elId).value; touch(it); };
+  $("done").onchange = () => { const it = itemState(items[cur]); it.done = $("done").checked; touch(it); };
+  $("prevBtn").onclick = () => { cur--; render(); scrollTo(0, 0); };
+  $("nextBtn").onclick = () => { cur++; render(); scrollTo(0, 0); };
+
+  $("exportBtn").onclick = () => {
+    const out = { rater_slot: state.slot, rater_name: state.name, exported: new Date().toISOString(),
+                  items: items.map(id => itemState(id)) };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+    a.download = `ratings_${state.slot}_${(state.name || "anon").replace(/\W+/g, "_")}.json`; a.click();
+  };
+  $("importBtn").onclick = () => $("importFile").click();
+  $("importFile").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const data = JSON.parse(await f.text());
+    if (!confirm(`Load ${data.items.length} items from ${data.rater_name || "?"} (slot ${data.rater_slot})? This replaces what is in this browser.`)) return;
+    state = { slot: data.rater_slot, name: data.rater_name, items: Object.fromEntries(data.items.map(i => [i.item_id, i])) };
+    save(); start();
+  };
+  $("guideBtn").onclick = () => $("guide").showModal();
+  $("closeGuide").onclick = () => $("guide").close();
+  $("typeGuide").innerHTML = "<dl>" + ERROR_TYPES.map(([, l, d]) => `<dt><b>${l}</b></dt><dd>${d}</dd>`).join("") + "</dl>";
+  $("who").ondblclick = () => { if (confirm("Switch rater slot? Export first; this clears the browser copy.")) { localStorage.removeItem(STORE); location.reload(); } };
+}
+
+function start() {
+  const a = assignments.raters[state.slot];
+  items = [...a.own, ...a.shared]; cur = 0;
+  $("setup").hidden = true; $("app").hidden = false;
+  $("who").textContent = `${state.name} · slot ${state.slot}`; $("who").title = "Double-click to switch slot";
+  render();
+}
+
+async function init() {
+  try {
+    const [csv, asg] = await Promise.all([fetch("../pool.csv").then(r => r.text()), fetch("assignments.json").then(r => r.json())]);
+    for (const row of parseCSV(csv)) pool[row.item_id] = row;
+    assignments = asg;
+  } catch (e) {
+    document.body.innerHTML = `<p style="padding:24px">Could not load the data. Start a local server from the repo root:<br><code>python3 -m http.server 8000</code><br>then open <code>http://localhost:8000/rating/</code></p>`;
+    return;
+  }
+  wire();
+  state = JSON.parse(localStorage.getItem(STORE) || "null");
+  if (state && assignments.raters[state.slot]) { start(); return; }
+  $("slotSel").innerHTML = Object.entries(assignments.raters).map(([k, v]) => `<option value="${k}">${k}: ${v.own.join(", ")}</option>`).join("");
+  $("setup").hidden = false;
+  $("startBtn").onclick = () => {
+    state = { slot: $("slotSel").value, name: $("nameIn").value.trim(), items: {} };
+    save(); start();
+  };
+}
+init();
+</script>
+</body>
+</html>
