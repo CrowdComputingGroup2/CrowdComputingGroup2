@@ -12,7 +12,7 @@ Open `mockup/index.html` in a browser (double-click is enough). The images load 
 
 Useful links (add to the end of the file URL):
 
-- `?cond=types`: start in a condition: `none` (no information) or `types` (number of errors per type). Without it, the participant ID decides, so about half get each condition (between subjects).
+- `?cond=types`: start in a condition: `none` (no information) or `types` (which error types the description contains, without numbers). Without it, the participant ID decides, so about half get each condition (between subjects).
 - `?lang=en`: show the English machine translation of the descriptions instead of the Dutch (open question for the TA)
 - `?clean`: hide the test bar and the test-only parts of the end screen (for screenshots)
 - `?screen=task`: skip consent and instructions
@@ -23,15 +23,15 @@ The black bar at the top is for testing only: it switches the condition and show
 ## What a participant does
 
 1. Consent, then instructions with the error types and a required confirmation that they won't use ChatGPT or other AI tools.
-2. Comprehension check: a practice image (P002) with a description that has three planted mistakes (invented content, something not described, wrong identification). The participant names the type of each. Wrong answers get an explanation and must be corrected before the task starts. The first try is saved.
+2. Comprehension check: a practice image (P002) with a description that has three planted mistakes (hallucination, omission, incorrect attribute). The participant names the type of each. Wrong answers get an explanation and must be corrected before the task starts. The first try is saved.
 3. For each of the 6 items: click a word or drag across words, choose the error type, and write why it's wrong (at least 3 words, required). "Something is missing" records text left out or something not described.
-4. In the `types` condition, a box lists the errors in the description per type, e.g. "1 × Text misread, 2 × Invented content".
+4. In the `types` condition, a box lists which kinds of mistakes the description contains, e.g. "Transcription error, Omission". It never says how many: the study looks at error types, not counts.
 5. "Your library" at the bottom: a book per finished description, and five items to unlock (first error marked, first description checked, 3 descriptions checked, spotted something missing, all descriptions checked). There are no points and no leaderboard.
 6. End screen with the completion code. In test mode it also shows the saved data as JSON, with a download button.
 
 Item order rotates per participant ID (counterbalancing), and the time per item is recorded.
 
-The error types use the same keys as the ground-truth rating tool (`rating/index.html`), so the per-type counts can come straight from `errors.csv`.
+The error types are the group's four from the midterm: hallucination, omission, incorrect attribute and transcription error, plus "other". The ground-truth rating tool (`rating/index.html`) still uses finer types; map them onto these four when counting (misread, missing and invented text → transcription; invented content → hallucination; wrong attribute → attribute; omission → omission). Wrong identification and wrong type label have no direct match yet.
 
 ## Quality control
 
@@ -52,7 +52,7 @@ If `SAVE_URL` in `index.html` is set, the page also sends a snapshot to that add
 
 ## Still to do
 
-- **Error counts per type are placeholders** (`TRUE_COUNTS` in `index.html`). Take them from the ground truth. The sixth item (P025) is a placeholder too: swap in items from the labelled set.
+- **The error types per item are placeholders** (`TRUE_COUNTS` in `index.html`; only which types are non-zero is shown). Take them from the ground truth. The sixth item (P025) is a placeholder too: swap in items from the labelled set.
 - Hosting for the page and storage for the answers. Prolific only recruits and pays, it doesn't host. Check with the supervisor first whether the images can be on a public URL and where participant data may be stored.
 - The real completion code, and sending participants back to Prolific at the end.
 - Sending to a server (`SAVE_URL`) hasn't been tested, because there is no server yet.

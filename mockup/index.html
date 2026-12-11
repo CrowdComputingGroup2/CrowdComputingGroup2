@@ -21,7 +21,7 @@
   button.primary:disabled { opacity:.4; cursor:not-allowed; }
   button.ghost { background:#fff; border:1px solid #cfd4dc; border-radius:8px; padding:8px 14px; font:inherit; cursor:pointer; }
   .muted { color:var(--muted); }
-  .types { display:grid; grid-template-columns:1fr 1fr; gap:4px 24px; font-size:14px; }
+  .types { display:grid; grid-template-columns:1fr; gap:6px; font-size:14px; }
   .types div b { display:inline-block; min-width:0; }
 
   /* task screen */
@@ -75,7 +75,7 @@
   <b>TEST MOCKUP</b>
   <span>Condition: <select id="condSel">
     <option value="none">No information</option>
-    <option value="types">Errors per type</option>
+    <option value="types">Error types shown</option>
   </select></span>
   <span id="pidInfo"></span>
   <span class="muted" style="color:#aaa">Error counts per item are placeholders until the ground truth is done.</span>
@@ -88,15 +88,16 @@
 const ITEMS = [{"id": "P083", "img": "images/P083_vinc015onec01_01_tpg.gif", "type": "cover", "text": "Kaft, met de tekst: DE ONECHTHEID VAN HET OERA LINDA-BÔK, AANGETOOND UIT DE TAALWAAR WAARIN HET IS GESCHREVEN, DOOR J. BECKERING VINCKERS, HAARLEM, ERVEN F. BOHN, 1876, op een verouderd, lichtgeel papier met vlekken, in zwart klassiek lettertype."}, {"id": "P226", "img": "images/P226_crem001fabr01_01_tpg.gif", "type": "cover", "text": "Kaft, met de tekst: \"FABRIEKS KINDEREN. EEN BEET, DOCH NIET OM GELD, VAN J. J. CREMER. TE ARNHEM, BIJ D. A. THIEME. 1863.\", op een verouderde, lichtgele achtergrond met zwart gedrukte tekst in een klassiek lettertype, versierd met decoratieve lijnen en twee stempels aan de onderzijde."}, {"id": "P228", "img": "images/P228_drie015crit01_01_tpg.gif", "type": "cover", "text": "Kaft, met de tekst: CRITISCH OVERZICHT DER NIEUWE SPELLING TAALSTUDIE DOOR PROF E. VAN DRIESSCHE GENT C. VYT, BOEKHANDELAAR, Nederzeldstraat, 34 BRUSSEL, H. MANCEAUX, BOEKHANDELAIR, Stoofstraat, 20 1865, witte achtergrond met zwarte tekst in een klassiek lettertype, centraal uitgelijst met decoratieve lijnen tussen de tekstblokken."}, {"id": "P249", "img": "images/P249_bild002jvan07_01_tpg.gif", "type": "cover", "text": "Kaft, met de tekst: \"GALANTE DICHTLUIMEN. MDCC LXXX. De Prijs is 15 Stuivers.\", op een beige achtergrond met donkerbruine, sierlijke teksten in een klassiek lettertype, omgeven door een decoratieve, bloemachtige rand en ornamenten boven en onder de tekst."}, {"id": "P288", "img": "images/P288_lenn006onze01ill01.gif", "type": "illustration", "text": "Tekening, Kaart van het eiland der Batavieren, Een historische kaart die een landschap met rivieren, een eiland en een kamp toont, met bergen op de achtergrond, \"KAART van een gedeelte van het Eiland der BATAVIEREN. Tekende door J. Alwarc.\", Strak lijntekening in zwart-wit met een klassiek lettertype."}, {"id": "P025", "img": "images/P025_loos005leve01ill01.gif", "type": "illustration", "text": "Tekening, Interieur met vier personen in historische kledij, Een vrouw in een lange jurk wijst naar links terwijl ze naast een man met een snor staat, terwijl aan een tafel met een wit kleed twee andere personen zitten en in de achtergrond een buste op een sokkel staat, \"X. Deel.\" en \"A. Loosjes. F.\", zwart-wit gravure met fijne lijnen en kruisarcering."}];
 // English machine translation from pool.csv, shown with ?lang=en (an open question for the TA).
 const ITEMS_EN = {"P025": "Drawing, Interior with four people in historical clothing, A woman in a long dress points to the left while she stands next to a man with a moustache, while at a table with a white cloth two other people sit and in the background a bust stands on a pedestal, \"X. Deel.\" and \"A. Loosjes. F.\", black-and-white engraving with fine lines and cross-hatching.", "P083": "Cover, with the text: DE ONECHTHEID VAN HET OERA LINDA-BÔK, AANGETOOND UIT DE TAALWAAR WAARIN HET IS GESCHREVEN, DOOR J. BECKERING VINCKERS, HAARLEM, ERVEN F. BOHN, 1876, on aged, light yellow paper with stains, in black classic typeface.", "P226": "Cover, with the text: \"FABRIEKS KINDEREN. EEN BEET, DOCH NIET OM GELD, VAN J. J. CREMER. TE ARNHEM, BIJ D. A. THIEME. 1863.\", on an aged, light yellow background with black printed text in a classic typeface, decorated with decorative lines and two stamps at the bottom.", "P228": "Cover, with the text: CRITISCH OVERZICHT DER NIEUWE SPELLING TAALSTUDIE DOOR PROF E. VAN DRIESSCHE GENT C. VYT, BOEKHANDELAAR, Nederzeldstraat, 34 BRUSSEL, H. MANCEAUX, BOEKHANDELAIR, Stoofstraat, 20 1865, white background with black text in a classic typeface, centre-aligned with decorative lines between the text blocks.", "P249": "Cover, with the text: \"GALANTE DICHTLUIMEN. MDCC LXXX. De Prijs is 15 Stuivers.\", on a beige background with dark brown, ornate texts in a classic typeface, surrounded by a decorative, flower-like border and ornaments above and below the text.", "P288": "Drawing, Map of the island of the Batavians, A historical map showing a landscape with rivers, an island and a camp, with mountains in the background, \"KAART van een gedeelte van het Eiland der BATAVIEREN. Tekende door J. Alwarc.\", Clean line drawing in black-and-white with a classic typeface."};
+// The "types" condition shows only WHICH types occur in an item, never how many.
 // PLACEHOLDER ground-truth errors per type. Replace with the annotated ground truth
 // (rating/ground_truth/errors.csv, counted per item and type).
 const TRUE_COUNTS = {
-  P083: { misread_text: 1, wrong_attribute: 1 },
-  P226: { misread_text: 2, invented_content: 1 },
-  P228: { misread_text: 1, missing_text: 1 },
-  P249: { wrong_attribute: 1 },
-  P288: { invented_content: 1, wrong_identification: 1, misread_text: 1 },
-  P025: { wrong_identification: 1, omission: 1 },
+  P083: { transcription: 1, attribute: 1 },
+  P226: { transcription: 2, hallucination: 1 },
+  P228: { transcription: 1, omission: 1 },
+  P249: { attribute: 1 },
+  P288: { hallucination: 1, attribute: 1, transcription: 1 },
+  P025: { attribute: 1, omission: 1 },
 };
 const totalErrors = id => Object.values(TRUE_COUNTS[id] || {}).reduce((a, b) => a + b, 0);
 
@@ -127,40 +128,41 @@ function rationaleProblem(text, selText, otherWhys) {
 // Compensation shown on the welcome screen: 13 min at about €15/hour (Prolific pays in GBP).
 const REWARD = "£2.80 (about €3.25)";
 
-// Same keys as the ground-truth rating tool (rating/index.html), so the counts per type line up.
+// The group's four error types (midterm presentation). "Other" is a fallback for anything else.
+// NB: the ground-truth rating tool (rating/index.html) still uses its older, finer types;
+// map them onto these four when counting: misread/missing/invented text -> transcription,
+// invented content -> hallucination, wrong attribute -> attribute, omission -> omission.
 const ERROR_TYPES = [
-  ["misread_text", "Text misread", "the quoted text differs from what is printed (letters, words, numbers)"],
-  ["invented_text", "Text that isn't there", "quotes words that are not printed in the image"],
-  ["invented_content", "Invented content", "describes a person, object or detail that is not in the image"],
-  ["wrong_identification", "Wrong identification", "the thing is there, but it is something else (e.g. a fish called a bird)"],
-  ["wrong_attribute", "Wrong attribute", "wrong colour, number, position, size or style"],
-  ["wrong_type_label", "Wrong type label", "the first word is wrong, e.g. “Tekening” for a print"],
-  ["missing_text", "Text left out", "part of the printed text is skipped"],
-  ["omission", "Something important not described", "a key part of the image is not mentioned at all"],
-  ["other", "Other", "describe it in your explanation"],
+  ["hallucination", "Hallucination", "describes an object, person or element that is not in the image, e.g. a portrait on a cover that has none"],
+  ["omission", "Omission", "leaves out important visual or textual information that is in the image, e.g. a decorative border or a handwritten note"],
+  ["attribute", "Incorrect attribute", "the thing is there, but its colour, size, position, number or appearance is wrong"],
+  ["transcription", "Transcription error", "the text in the image is read or copied wrongly: wrong letters, words or numbers, a wrong title or author name, words wrongly split or joined, or text left out of or added to a quote"],
+  ["other", "Other", "something else is wrong; describe it in your explanation"],
 ];
-// Types with no words to select: recorded with the "Something is missing" button.
-const MISSING_TYPES = ["missing_text", "omission"];
+// Types that can be recorded with the "Something is missing" button (no words to select).
+const MISSING_TYPES = ["omission", "transcription", "other"];
+// Types that can be given to selected words (an omission has nothing to select).
+const SPAN_TYPES = ["hallucination", "attribute", "transcription", "other"];
 
 // Comprehension check: a practice image (not one of the study items) with planted mistakes.
 const CHECK = {
   img: "images/P002__dit005ditb01ill0003.gif",
-  text_en: "Woodcut, Man in a landscape, A man with a hat holds a bird and carries a long stick over his shoulder. A dog walks at his feet. Black-and-white woodcut with clear lines.",
-  text: "Houtsnede, Man in een landschap, Een man met een hoed houdt een vogel vast en draagt een lange stok over zijn schouder. Een hond loopt aan zijn voeten. Zwart-wit houtsnede met duidelijke lijnen.",
-  options: ["invented_content", "omission", "wrong_identification", "wrong_attribute"],
+  text_en: "Woodcut, Man in a landscape, A man with a red hat holds a fish and carries a long stick over his shoulder. A dog walks at his feet. Black-and-white woodcut with clear lines.",
+  text: "Houtsnede, Man in een landschap, Een man met een rode hoed houdt een vis vast en draagt een lange stok over zijn schouder. Een hond loopt aan zijn voeten. Zwart-wit houtsnede met duidelijke lijnen.",
+  options: ["hallucination", "omission", "attribute", "transcription"],
   questions: [
     { id: "q1", ask: "The description says “Een hond loopt aan zijn voeten” (a dog walks at his feet).", ask_en: "The description says “A dog walks at his feet”.", rest: " What kind of mistake is this?",
-      answer: "invented_content", why: "There is no dog in the image. The description adds something that is not there." },
+      answer: "hallucination", why: "There is no dog in the image. The description adds something that is not there." },
     { id: "q2", ask: "The description does not mention the buildings in the background. What kind of mistake is this?",
-      answer: "omission", why: "The buildings are clearly visible but not described at all: something important is not described." },
-    { id: "q3", ask: "The description says the man “houdt een vogel vast” (holds a bird).", ask_en: "The description says the man “holds a bird”.", rest: " Zoom in on his hand. What kind of mistake is this?",
-      answer: "wrong_identification", why: "He is holding something, but it is a fish, not a bird: the thing is there, but called something else." },
+      answer: "omission", why: "The buildings are clearly visible but not described at all: important visual information is left out." },
+    { id: "q3", ask: "The description says the man wears “een rode hoed” (a red hat).", ask_en: "The description says the man wears “a red hat”.", rest: " What kind of mistake is this?",
+      answer: "attribute", why: "The hat is there, but the woodcut is black and white, so it can't be red: the colour is wrong." },
   ],
 };
 const typeName = k => ERROR_TYPES.find(t => t[0] === k)[1];
 
 const params = new URLSearchParams(location.search);
-const CONDITIONS = { none: "No information", types: "Errors per type" };
+const CONDITIONS = { none: "No information", types: "Error types shown" };
 const LANG = params.get("lang") === "en" ? "en" : "nl";      // description language
 const CLEAN = params.has("clean");                            // hide test-only parts (for screenshots)
 const itemText = item => LANG === "en" ? ITEMS_EN[item.id] : item.text;
@@ -241,7 +243,7 @@ const BADGES = [
   ["first", "📕", "First error marked", () => S.totalMarks >= 1],
   ["onedesc", "🪴", "First description checked", () => S.i >= 1 || S.screen === "end"],
   ["three", "🕯️", "3 descriptions checked", () => S.i >= 3 || S.screen === "end"],
-  ["missing", "🔍", "Spotted something missing", () => Object.values(S.marks).flat().some(m => MISSING_TYPES.includes(m.type))],
+  ["missing", "🔍", "Spotted something missing", () => Object.values(S.marks).flat().some(m => m.span === null)],
   ["done", "🐈", "All descriptions checked", () => S.screen === "end"],
 ];
 const BOOK_COLORS = ["#2b3bd6", "#5b6b8c", "#12805c", "#8a94a6", "#3d4a66", "#7c86f0"];
@@ -273,12 +275,12 @@ function shelfHTML() {
     <div class="rowb"><div class="books">${books}</div><div style="flex:1"></div>${badges}</div></div>`;
 }
 
-function shownInfo(id) { return S.cond === "types" ? { ...TRUE_COUNTS[id] } : null; }
+function shownInfo(id) {   // list of type keys shown to the participant, or null
+  return S.cond === "types" ? ERROR_TYPES.map(t => t[0]).filter(k => (TRUE_COUNTS[id] || {})[k]) : null; }
 function quotaText(id) {
   const info = shownInfo(id); if (!info) return "";
-  const n = totalErrors(id);
-  const lines = ERROR_TYPES.filter(t => info[t[0]]).map(t => `<li>${info[t[0]]} × ${t[1]}</li>`).join("");
-  return `<div class="quota">This description contains <b>${n} error${n === 1 ? "" : "s"}</b>:<ul style="margin:4px 0 0;padding-left:20px">${lines}</ul></div>`;
+  const lines = ERROR_TYPES.filter(t => info.includes(t[0])).map(t => `<li><b>${t[1]}</b> <span class="muted">– ${t[2]}</span></li>`).join("");
+  return `<div class="quota">This description contains these kinds of mistakes:<ul style="margin:4px 0 0;padding-left:20px">${lines}</ul></div>`;
 }
 
 function render() {
@@ -311,7 +313,7 @@ function renderInstructions() {
       <li>Look at the image on the left. Click it to zoom in.</li>
       <li>Read the description on the right. When you find a mistake, <b>click the word</b>, or <b>drag across several words</b> to select a whole phrase.</li>
       <li>Choose what kind of mistake it is and explain briefly <b>why</b> it is wrong.</li>
-      <li>If something important in the image is <b>not described at all</b>, use the “Something is missing” button.</li>
+      <li>If something important in the image is <b>not described at all</b>, or text is left out of a quote, use the “Something is missing” button.</li>
       <li>Click “Done with this description” when you have found everything you can.</li>
     </ol>
     <h2>Kinds of mistakes</h2>
@@ -391,7 +393,7 @@ function renderTask() {
           ${S.missing ? `<b>Something important is missing from the description</b>`
                       : `<div class="quote">“${esc(selText)}”</div>`}
           <label>What kind of mistake?</label>
-          <select id="etype"><option value="">Choose…</option>${ERROR_TYPES.filter(t => S.missing ? MISSING_TYPES.includes(t[0]) || t[0] === "other" : !MISSING_TYPES.includes(t[0]))
+          <select id="etype"><option value="">Choose…</option>${ERROR_TYPES.filter(t => (S.missing ? MISSING_TYPES : SPAN_TYPES).includes(t[0]))
             .map(t => `<option value="${t[0]}">${t[1]}</option>`).join("")}</select>
           <label>${S.missing ? "What is missing?" : "Why is this wrong?"}</label>
           <textarea id="why" placeholder="${S.missing ? "e.g. the French paragraph at the bottom is not described" : "e.g. the image says “BEDE”, not “BEET”"}"></textarea>
