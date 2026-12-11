@@ -1,6 +1,10 @@
 # Study interface mockup
 
-A clickable test version of the participant page for the main study: find the errors in an AI description of a book image. It uses five items from the pool (P083, P226, P228, P249, P288).
+A clickable test version of the participant page for the main study: find the errors in an AI description of a book image. It uses six items from the pool (P083, P226, P228, P249, P288, P025), plus P002 as the practice image.
+
+## Screenshots
+
+`Fluent-but-Wrong-mockup.pdf` in this folder walks through every screen, with the design, the conditions, compensation and quality control on the first pages.
 
 ## Open it
 
@@ -8,7 +12,9 @@ Open `mockup/index.html` in a browser (double-click is enough). The images load 
 
 Useful links (add to the end of the file URL):
 
-- `?cond=exact`: start in a condition: `none`, `exact`, `over` (+2) or `under` (−2)
+- `?cond=types`: start in a condition: `none` (no information) or `types` (number of errors per type). Without it, the participant ID decides, so about half get each condition (between subjects).
+- `?lang=en`: show the English machine translation of the descriptions instead of the Dutch (open question for the TA)
+- `?clean`: hide the test bar and the test-only parts of the end screen (for screenshots)
 - `?screen=task`: skip consent and instructions
 - `?PROLIFIC_PID=abc`: act as a given participant (Prolific adds this to the link in the real study)
 
@@ -16,13 +22,27 @@ The black bar at the top is for testing only: it switches the condition and show
 
 ## What a participant does
 
-1. Consent, then instructions with the error types.
-2. For each of the 5 items: click a word or drag across words, choose the error type, and write why it's wrong (required). "Something is missing" records an omission.
-3. In the `exact`, `over` and `under` conditions, a box says how many errors the description contains.
-4. "Your library" at the bottom: a book per finished description, and five items to unlock (first error marked, first description checked, 3 descriptions checked, spotted something missing, all descriptions checked). There are no points and no leaderboard.
-5. End screen with the completion code. In test mode it also shows the saved data as JSON, with a download button.
+1. Consent, then instructions with the error types and a required confirmation that they won't use ChatGPT or other AI tools.
+2. Comprehension check: a practice image (P002) with a description that has three planted mistakes (invented content, something not described, wrong identification). The participant names the type of each. Wrong answers get an explanation and must be corrected before the task starts. The first try is saved.
+3. For each of the 6 items: click a word or drag across words, choose the error type, and write why it's wrong (at least 3 words, required). "Something is missing" records text left out or something not described.
+4. In the `types` condition, a box lists the errors in the description per type, e.g. "1 × Text misread, 2 × Invented content".
+5. "Your library" at the bottom: a book per finished description, and five items to unlock (first error marked, first description checked, 3 descriptions checked, spotted something missing, all descriptions checked). There are no points and no leaderboard.
+6. End screen with the completion code. In test mode it also shows the saved data as JSON, with a download button.
 
 Item order rotates per participant ID (counterbalancing), and the time per item is recorded.
+
+The error types use the same keys as the ground-truth rating tool (`rating/index.html`), so the per-type counts can come straight from `errors.csv`.
+
+## Quality control
+
+The saved data has a `flags` block for us (participants never see it):
+
+- `fast_items`: items checked in under 30 seconds (`MIN_ITEM_MS`).
+- `items_without_marks`: items where nothing was marked.
+- `left_page`: how often the participant left the page (other tab or app), per item and for the practice.
+- `comprehension_failed_first_try`: the practice question wasn't fully right on the first try (`comprehension.first_try_correct` has the score).
+
+Rationales are checked before a mark can be saved (`rationaleProblem` in `index.html`): at least 3 words (`MIN_WHY_WORDS`) that look like real words (no keyboard mashing, no "bla bla bla"), not a copy of the marked words, and not the same text as an earlier mark. This only stops gibberish; we still read the rationales to judge whether they fit the error. Both thresholds are placeholders: decide the final values and the exclusion rule before the real run.
 
 ## Saving
 
@@ -32,7 +52,7 @@ If `SAVE_URL` in `index.html` is set, the page also sends a snapshot to that add
 
 ## Still to do
 
-- **Error counts per item are placeholders** (`TRUE_COUNT` in `index.html`). Take them from the ground truth.
+- **Error counts per type are placeholders** (`TRUE_COUNTS` in `index.html`). Take them from the ground truth. The sixth item (P025) is a placeholder too: swap in items from the labelled set.
 - Hosting for the page and storage for the answers. Prolific only recruits and pays, it doesn't host. Check with the supervisor first whether the images can be on a public URL and where participant data may be stored.
 - The real completion code, and sending participants back to Prolific at the end.
 - Sending to a server (`SAVE_URL`) hasn't been tested, because there is no server yet.

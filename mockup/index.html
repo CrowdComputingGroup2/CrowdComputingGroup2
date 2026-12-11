@@ -74,10 +74,8 @@
 <div class="devbar">
   <b>TEST MOCKUP</b>
   <span>Condition: <select id="condSel">
-    <option value="none">No info</option>
-    <option value="exact">Exact count</option>
-    <option value="over">Overestimate (+2)</option>
-    <option value="under">Underestimate (−2)</option>
+    <option value="none">No information</option>
+    <option value="types">Errors per type</option>
   </select></span>
   <span id="pidInfo"></span>
   <span class="muted" style="color:#aaa">Error counts per item are placeholders until the ground truth is done.</span>
@@ -87,31 +85,93 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const ITEMS = [{"id": "P083", "img": "images/P083_vinc015onec01_01_tpg.gif", "type": "cover", "text": "Kaft, met de tekst: DE ONECHTHEID VAN HET OERA LINDA-BÔK, AANGETOOND UIT DE TAALWAAR WAARIN HET IS GESCHREVEN, DOOR J. BECKERING VINCKERS, HAARLEM, ERVEN F. BOHN, 1876, op een verouderd, lichtgeel papier met vlekken, in zwart klassiek lettertype."}, {"id": "P226", "img": "images/P226_crem001fabr01_01_tpg.gif", "type": "cover", "text": "Kaft, met de tekst: \"FABRIEKS KINDEREN. EEN BEET, DOCH NIET OM GELD, VAN J. J. CREMER. TE ARNHEM, BIJ D. A. THIEME. 1863.\", op een verouderde, lichtgele achtergrond met zwart gedrukte tekst in een klassiek lettertype, versierd met decoratieve lijnen en twee stempels aan de onderzijde."}, {"id": "P228", "img": "images/P228_drie015crit01_01_tpg.gif", "type": "cover", "text": "Kaft, met de tekst: CRITISCH OVERZICHT DER NIEUWE SPELLING TAALSTUDIE DOOR PROF E. VAN DRIESSCHE GENT C. VYT, BOEKHANDELAAR, Nederzeldstraat, 34 BRUSSEL, H. MANCEAUX, BOEKHANDELAIR, Stoofstraat, 20 1865, witte achtergrond met zwarte tekst in een klassiek lettertype, centraal uitgelijst met decoratieve lijnen tussen de tekstblokken."}, {"id": "P249", "img": "images/P249_bild002jvan07_01_tpg.gif", "type": "cover", "text": "Kaft, met de tekst: \"GALANTE DICHTLUIMEN. MDCC LXXX. De Prijs is 15 Stuivers.\", op een beige achtergrond met donkerbruine, sierlijke teksten in een klassiek lettertype, omgeven door een decoratieve, bloemachtige rand en ornamenten boven en onder de tekst."}, {"id": "P288", "img": "images/P288_lenn006onze01ill01.gif", "type": "illustration", "text": "Tekening, Kaart van het eiland der Batavieren, Een historische kaart die een landschap met rivieren, een eiland en een kamp toont, met bergen op de achtergrond, \"KAART van een gedeelte van het Eiland der BATAVIEREN. Tekende door J. Alwarc.\", Strak lijntekening in zwart-wit met een klassiek lettertype."}];
-// PLACEHOLDER ground-truth error counts. Replace with the annotated ground truth.
-const TRUE_COUNT = { P083: 2, P226: 3, P228: 2, P249: 1, P288: 3 };
+const ITEMS = [{"id": "P083", "img": "images/P083_vinc015onec01_01_tpg.gif", "type": "cover", "text": "Kaft, met de tekst: DE ONECHTHEID VAN HET OERA LINDA-BÔK, AANGETOOND UIT DE TAALWAAR WAARIN HET IS GESCHREVEN, DOOR J. BECKERING VINCKERS, HAARLEM, ERVEN F. BOHN, 1876, op een verouderd, lichtgeel papier met vlekken, in zwart klassiek lettertype."}, {"id": "P226", "img": "images/P226_crem001fabr01_01_tpg.gif", "type": "cover", "text": "Kaft, met de tekst: \"FABRIEKS KINDEREN. EEN BEET, DOCH NIET OM GELD, VAN J. J. CREMER. TE ARNHEM, BIJ D. A. THIEME. 1863.\", op een verouderde, lichtgele achtergrond met zwart gedrukte tekst in een klassiek lettertype, versierd met decoratieve lijnen en twee stempels aan de onderzijde."}, {"id": "P228", "img": "images/P228_drie015crit01_01_tpg.gif", "type": "cover", "text": "Kaft, met de tekst: CRITISCH OVERZICHT DER NIEUWE SPELLING TAALSTUDIE DOOR PROF E. VAN DRIESSCHE GENT C. VYT, BOEKHANDELAAR, Nederzeldstraat, 34 BRUSSEL, H. MANCEAUX, BOEKHANDELAIR, Stoofstraat, 20 1865, witte achtergrond met zwarte tekst in een klassiek lettertype, centraal uitgelijst met decoratieve lijnen tussen de tekstblokken."}, {"id": "P249", "img": "images/P249_bild002jvan07_01_tpg.gif", "type": "cover", "text": "Kaft, met de tekst: \"GALANTE DICHTLUIMEN. MDCC LXXX. De Prijs is 15 Stuivers.\", op een beige achtergrond met donkerbruine, sierlijke teksten in een klassiek lettertype, omgeven door een decoratieve, bloemachtige rand en ornamenten boven en onder de tekst."}, {"id": "P288", "img": "images/P288_lenn006onze01ill01.gif", "type": "illustration", "text": "Tekening, Kaart van het eiland der Batavieren, Een historische kaart die een landschap met rivieren, een eiland en een kamp toont, met bergen op de achtergrond, \"KAART van een gedeelte van het Eiland der BATAVIEREN. Tekende door J. Alwarc.\", Strak lijntekening in zwart-wit met een klassiek lettertype."}, {"id": "P025", "img": "images/P025_loos005leve01ill01.gif", "type": "illustration", "text": "Tekening, Interieur met vier personen in historische kledij, Een vrouw in een lange jurk wijst naar links terwijl ze naast een man met een snor staat, terwijl aan een tafel met een wit kleed twee andere personen zitten en in de achtergrond een buste op een sokkel staat, \"X. Deel.\" en \"A. Loosjes. F.\", zwart-wit gravure met fijne lijnen en kruisarcering."}];
+// English machine translation from pool.csv, shown with ?lang=en (an open question for the TA).
+const ITEMS_EN = {"P025": "Drawing, Interior with four people in historical clothing, A woman in a long dress points to the left while she stands next to a man with a moustache, while at a table with a white cloth two other people sit and in the background a bust stands on a pedestal, \"X. Deel.\" and \"A. Loosjes. F.\", black-and-white engraving with fine lines and cross-hatching.", "P083": "Cover, with the text: DE ONECHTHEID VAN HET OERA LINDA-BÔK, AANGETOOND UIT DE TAALWAAR WAARIN HET IS GESCHREVEN, DOOR J. BECKERING VINCKERS, HAARLEM, ERVEN F. BOHN, 1876, on aged, light yellow paper with stains, in black classic typeface.", "P226": "Cover, with the text: \"FABRIEKS KINDEREN. EEN BEET, DOCH NIET OM GELD, VAN J. J. CREMER. TE ARNHEM, BIJ D. A. THIEME. 1863.\", on an aged, light yellow background with black printed text in a classic typeface, decorated with decorative lines and two stamps at the bottom.", "P228": "Cover, with the text: CRITISCH OVERZICHT DER NIEUWE SPELLING TAALSTUDIE DOOR PROF E. VAN DRIESSCHE GENT C. VYT, BOEKHANDELAAR, Nederzeldstraat, 34 BRUSSEL, H. MANCEAUX, BOEKHANDELAIR, Stoofstraat, 20 1865, white background with black text in a classic typeface, centre-aligned with decorative lines between the text blocks.", "P249": "Cover, with the text: \"GALANTE DICHTLUIMEN. MDCC LXXX. De Prijs is 15 Stuivers.\", on a beige background with dark brown, ornate texts in a classic typeface, surrounded by a decorative, flower-like border and ornaments above and below the text.", "P288": "Drawing, Map of the island of the Batavians, A historical map showing a landscape with rivers, an island and a camp, with mountains in the background, \"KAART van een gedeelte van het Eiland der BATAVIEREN. Tekende door J. Alwarc.\", Clean line drawing in black-and-white with a classic typeface."};
+// PLACEHOLDER ground-truth errors per type. Replace with the annotated ground truth
+// (rating/ground_truth/errors.csv, counted per item and type).
+const TRUE_COUNTS = {
+  P083: { misread_text: 1, wrong_attribute: 1 },
+  P226: { misread_text: 2, invented_content: 1 },
+  P228: { misread_text: 1, missing_text: 1 },
+  P249: { wrong_attribute: 1 },
+  P288: { invented_content: 1, wrong_identification: 1, misread_text: 1 },
+  P025: { wrong_identification: 1, omission: 1 },
+};
+const totalErrors = id => Object.values(TRUE_COUNTS[id] || {}).reduce((a, b) => a + b, 0);
 
+// Quality control thresholds (decide and pre-register the final values).
+const MIN_ITEM_MS = 30000;   // flag an item checked in under 30 s
+const MIN_WHY_WORDS = 3;     // a rationale needs at least this many words
+// Rationale check: blocks keyboard mashing and filler, not wrong reasoning (we still read them).
+// Returns "" when the text is acceptable, otherwise the message shown under the box.
+const KEY_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+function rationaleProblem(text, selText, otherWhys) {
+  const words = text.toLowerCase().split(/\s+/).map(w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")).filter(Boolean);
+  if (words.length < MIN_WHY_WORDS) return `Required: at least ${MIN_WHY_WORDS} words.`;
+  const looksReal = w => /\d/.test(w) || (w.length >= 2 && /[aeiouyàáâäèéêëìíîïòóôöùúûü]/.test(w)
+    && !/[^aeiouyàáâäèéêëìíîïòóôöùúûü\d]{7,}/.test(w)          // 7+ consonants in a row
+    && !(w.length >= 5 && (w.match(/[aeiouyàáâäèéêëìíîïòóôöùúûü]/g) || []).length / w.length < 0.2)  // almost no vowels
+    && !/(.)\1{3,}/.test(w)                                   // same letter 4+ times
+    && !(w.length >= 4 && KEY_ROWS.some(r => r.includes(w)))); // asdf, qwer, uiop ...
+  const real = words.filter(looksReal);
+  const unique = new Set(words);
+  const norm = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  if (real.length < MIN_WHY_WORDS || real.length / words.length < 0.7 || unique.size < Math.min(MIN_WHY_WORDS, words.length))
+    return "This doesn't look like an explanation. Please write in normal words why it is wrong.";
+  if (selText && norm(text) === norm(selText)) return "Please explain why it is wrong, not just copy the marked words.";
+  if (otherWhys.some(o => norm(o) === norm(text))) return "You used this exact explanation before. Please explain this mistake on its own.";
+  return "";
+}
+
+// Compensation shown on the welcome screen: 13 min at about €15/hour (Prolific pays in GBP).
+const REWARD = "£2.80 (about €3.25)";
+
+// Same keys as the ground-truth rating tool (rating/index.html), so the counts per type line up.
 const ERROR_TYPES = [
-  ["split", "Words wrongly split or joined", "e.g. “FABRIEKS KINDEREN” for “FABRIEKSKINDEREN”"],
-  ["handwriting", "Handwriting, stamps or library marks misread", "e.g. a handwritten “§178” becomes “8178”"],
-  ["identification", "Wrong identification", "the thing is there, but is called something else"],
-  ["attribute", "Wrong attribute", "wrong colour, size, position or number"],
-  ["omission", "Something important is missing", "a key part of the image is not described"],
-  ["overinterp", "Over-interpretation", "adds a mood, meaning or story the image does not show"],
-  ["typelabel", "Wrong type label", "the first word is wrong, e.g. “Tekening” for a print"],
-  ["language", "Language error", "typo or grammar mistake in the AI's own Dutch"],
-  ["truncated", "Description stops mid-sentence", ""],
+  ["misread_text", "Text misread", "the quoted text differs from what is printed (letters, words, numbers)"],
+  ["invented_text", "Text that isn't there", "quotes words that are not printed in the image"],
+  ["invented_content", "Invented content", "describes a person, object or detail that is not in the image"],
+  ["wrong_identification", "Wrong identification", "the thing is there, but it is something else (e.g. a fish called a bird)"],
+  ["wrong_attribute", "Wrong attribute", "wrong colour, number, position, size or style"],
+  ["wrong_type_label", "Wrong type label", "the first word is wrong, e.g. “Tekening” for a print"],
+  ["missing_text", "Text left out", "part of the printed text is skipped"],
+  ["omission", "Something important not described", "a key part of the image is not mentioned at all"],
   ["other", "Other", "describe it in your explanation"],
 ];
+// Types with no words to select: recorded with the "Something is missing" button.
+const MISSING_TYPES = ["missing_text", "omission"];
+
+// Comprehension check: a practice image (not one of the study items) with planted mistakes.
+const CHECK = {
+  img: "images/P002__dit005ditb01ill0003.gif",
+  text_en: "Woodcut, Man in a landscape, A man with a hat holds a bird and carries a long stick over his shoulder. A dog walks at his feet. Black-and-white woodcut with clear lines.",
+  text: "Houtsnede, Man in een landschap, Een man met een hoed houdt een vogel vast en draagt een lange stok over zijn schouder. Een hond loopt aan zijn voeten. Zwart-wit houtsnede met duidelijke lijnen.",
+  options: ["invented_content", "omission", "wrong_identification", "wrong_attribute"],
+  questions: [
+    { id: "q1", ask: "The description says “Een hond loopt aan zijn voeten” (a dog walks at his feet).", ask_en: "The description says “A dog walks at his feet”.", rest: " What kind of mistake is this?",
+      answer: "invented_content", why: "There is no dog in the image. The description adds something that is not there." },
+    { id: "q2", ask: "The description does not mention the buildings in the background. What kind of mistake is this?",
+      answer: "omission", why: "The buildings are clearly visible but not described at all: something important is not described." },
+    { id: "q3", ask: "The description says the man “houdt een vogel vast” (holds a bird).", ask_en: "The description says the man “holds a bird”.", rest: " Zoom in on his hand. What kind of mistake is this?",
+      answer: "wrong_identification", why: "He is holding something, but it is a fish, not a bird: the thing is there, but called something else." },
+  ],
+};
 const typeName = k => ERROR_TYPES.find(t => t[0] === k)[1];
 
 const params = new URLSearchParams(location.search);
+const CONDITIONS = { none: "No information", types: "Errors per type" };
+const LANG = params.get("lang") === "en" ? "en" : "nl";      // description language
+const CLEAN = params.has("clean");                            // hide test-only parts (for screenshots)
+const itemText = item => LANG === "en" ? ITEMS_EN[item.id] : item.text;
+const askText = q => (LANG === "en" && q.ask_en ? q.ask_en : q.ask) + (q.rest || "");
+const hashStr = str => { let h = 0; for (const c of str) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 const S = {
   pid: params.get("PROLIFIC_PID") || localStorage.getItem("fbw_test_pid")
        || (() => { const t = "TEST-" + Math.random().toString(36).slice(2, 8); localStorage.setItem("fbw_test_pid", t); return t; })(),
   study: params.get("STUDY_ID") || "", session: params.get("SESSION_ID") || "",
-  cond: params.get("cond") || "none",
-  screen: "welcome", i: 0, order: [], marks: {}, times: {}, start: null,
+  cond: null,
+  screen: "welcome", i: 0, order: [], marks: {}, times: {}, start: null, check: { answers: {}, firstTry: null, attempts: 0 }, aiPledge: false, leaves: {},
   sel: null, dragFrom: null, totalMarks: 0, badges: new Set(), missing: false, draft: null, finished: null,
 };
 
@@ -122,7 +182,7 @@ const S = {
 //    change, and retried until it arrives. Empty = mockup mode (browser only).
 const SAVE_URL = "";
 const KEY = "fbw_state_" + S.pid;
-const SAVED_FIELDS = ["cond", "screen", "i", "order", "marks", "times", "totalMarks", "sel", "missing", "draft", "finished"];
+const SAVED_FIELDS = ["cond", "check", "aiPledge", "leaves", "screen", "i", "order", "marks", "times", "totalMarks", "sel", "missing", "draft", "finished"];
 let saveState = "idle", retryTimer = null, sendTimer = null;
 
 function snapshot() {
@@ -161,17 +221,27 @@ function restore() {
     return true; } catch (e) { return false; }
 }
 function resetSaved() { localStorage.removeItem(KEY); localStorage.removeItem("fbw_test_pid"); }
+// count how often the participant leaves the page (other tab, other app) per screen/item
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "hidden") return;
+  const where = S.screen === "task" ? S.order[S.i] : S.screen === "check" ? "practice" : null;
+  if (!where) return;
+  S.leaves[where] = (S.leaves[where] || 0) + 1; persist();
+});
 window.addEventListener("pagehide", () => { if (S.screen === "task" || S.screen === "end") persist(); });
 // counterbalance: rotate item order by participant id
-(() => { let h = 0; for (const c of S.pid) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+// condition: between subjects, from ?cond= or else by participant id (half / half)
+(() => { const h = hashStr(S.pid);
   const ids = ITEMS.map(x => x.id); const k = h % ids.length;
-  S.order = ids.slice(k).concat(ids.slice(0, k)); })();
+  S.order = ids.slice(k).concat(ids.slice(0, k));
+  const c = params.get("cond");
+  S.cond = c in CONDITIONS ? c : (Math.floor(h / ids.length) % 2 ? "types" : "none"); })();
 
 const BADGES = [
   ["first", "📕", "First error marked", () => S.totalMarks >= 1],
   ["onedesc", "🪴", "First description checked", () => S.i >= 1 || S.screen === "end"],
   ["three", "🕯️", "3 descriptions checked", () => S.i >= 3 || S.screen === "end"],
-  ["missing", "🔍", "Spotted something missing", () => Object.values(S.marks).flat().some(m => m.type === "omission")],
+  ["missing", "🔍", "Spotted something missing", () => Object.values(S.marks).flat().some(m => MISSING_TYPES.includes(m.type))],
   ["done", "🐈", "All descriptions checked", () => S.screen === "end"],
 ];
 const BOOK_COLORS = ["#2b3bd6", "#5b6b8c", "#12805c", "#8a94a6", "#3d4a66", "#7c86f0"];
@@ -203,18 +273,18 @@ function shelfHTML() {
     <div class="rowb"><div class="books">${books}</div><div style="flex:1"></div>${badges}</div></div>`;
 }
 
+function shownInfo(id) { return S.cond === "types" ? { ...TRUE_COUNTS[id] } : null; }
 function quotaText(id) {
-  const n = TRUE_COUNT[id];
-  if (S.cond === "none") return "";
-  const shown = S.cond === "exact" ? n : S.cond === "over" ? n + 2 : Math.max(n - 2, 0);
-  const extra = S.cond === "over"
-    ? " If you can't find them all, that's fine: you can move on whenever you're done." : "";
-  return `<div class="quota">This description contains <b>${shown} error${shown === 1 ? "" : "s"}</b>.${extra}</div>`;
+  const info = shownInfo(id); if (!info) return "";
+  const n = totalErrors(id);
+  const lines = ERROR_TYPES.filter(t => info[t[0]]).map(t => `<li>${info[t[0]]} × ${t[1]}</li>`).join("");
+  return `<div class="quota">This description contains <b>${n} error${n === 1 ? "" : "s"}</b>:<ul style="margin:4px 0 0;padding-left:20px">${lines}</ul></div>`;
 }
 
 function render() {
   if (S.screen === "welcome") renderWelcome();
   else if (S.screen === "instructions") renderInstructions();
+  else if (S.screen === "check") renderCheck();
   else if (S.screen === "task") renderTask();
   else if (S.screen === "end") renderEnd();
   persist();
@@ -224,7 +294,8 @@ function renderWelcome() {
   $app.innerHTML = `<div class="card">
     <h1>Checking AI descriptions of old book images</h1>
     <p>Libraries use AI to write descriptions of images in digitized books, so blind and visually impaired readers can access them. These descriptions read well, but they are not always right.</p>
-    <p>In this study you will see <b>${ITEMS.length} images</b> from old Dutch books, each with its AI-written description (in Dutch). Your task is to find the mistakes in each description. This takes about 15 minutes.</p>
+    <p>In this study you will see <b>${ITEMS.length} images</b> from old Dutch books, each with its AI-written description${LANG === "en" ? " (translated into English; the books themselves are in Dutch)" : " (in Dutch)"}. Your task is to find the mistakes in each description. This takes about 13 minutes, including a short practice question first.</p>
+    <p><b>Payment:</b> you receive ${REWARD} through Prolific when you finish, which is about €15 per hour.</p>
     <p class="muted">Your answers are stored anonymously and only used for a TU Delft course project (CS4145). You can stop at any time by closing this page.</p>
     <label><input type="checkbox" id="consent"> I have read the above and agree to take part.</label>
     <p><button class="primary" id="go" disabled>Continue</button></p></div>${shelfHTML()}`;
@@ -246,8 +317,46 @@ function renderInstructions() {
     <h2>Kinds of mistakes</h2>
     <div class="types">${ERROR_TYPES.map(t => `<div><b>${t[1]}</b>${t[2] ? ` <span class="muted">– ${t[2]}</span>` : ""}</div>`).join("")}</div>
     <p class="muted">Not every description has mistakes in every category. Old spelling in the book itself (e.g. “Gezigt”) is not a mistake.</p>
-    <p><button class="primary" id="go">Start</button></p></div>${shelfHTML()}`;
-  document.getElementById("go").onclick = () => { S.screen = "task"; S.i = 0; S.start = Date.now(); render(); };
+    <p style="margin-top:18px"><label><input type="checkbox" id="pledge" ${S.aiPledge ? "checked" : ""}> I confirm that I will do this task myself, <b>without ChatGPT or any other AI tool</b>.</label></p>
+    <p><button class="primary" id="go" ${S.aiPledge ? "" : "disabled"}>Continue to a short practice question</button></p></div>${shelfHTML()}`;
+  const pl = document.getElementById("pledge");
+  pl.onchange = () => { S.aiPledge = pl.checked; document.getElementById("go").disabled = !pl.checked; persist(); };
+  document.getElementById("go").onclick = () => { S.screen = "check"; render(); window.scrollTo(0, 0); };
+}
+
+function renderCheck() {
+  const C = S.check, checked = C.attempts > 0 && !C.dirty;
+  const allRight = CHECK.questions.every(q => C.answers[q.id] === q.answer);
+  const qs = CHECK.questions.map((q, n) => {
+    const a = C.answers[q.id], right = a === q.answer;
+    const fb = checked && a ? `<div style="margin-top:4px;color:${right ? "var(--ok)" : "#b42318"}">${right ? "✓ Correct." : "✗ Not quite."} ${esc(q.why)}</div>` : "";
+    return `<div style="margin:0 0 14px"><b>${n + 1}.</b> ${esc(askText(q))}
+      ${CHECK.options.map(o => `<label style="display:block;font-size:14px;margin-left:16px">
+        <input type="radio" name="${q.id}" value="${o}" ${a === o ? "checked" : ""}> ${typeName(o)}</label>`).join("")}${fb}</div>`; }).join("");
+  $app.innerHTML = `
+    <div class="topline"><span class="muted">Practice: check that the kinds of mistakes are clear</span><div class="progress"><i style="width:0"></i></div>
+      <span class="muted"><span id="saveStat"></span></span></div>
+    <div class="task">
+      <div class="imgbox" id="imgbox"><img src="../${CHECK.img}" alt="Practice image"></div>
+      <div class="side">
+        <div class="desc" style="font-size:16px;line-height:1.7">${esc(LANG === "en" ? CHECK.text_en : CHECK.text)}</div>
+        <p class="hint">This practice description has three planted mistakes. It is not part of the task and does not count.</p>
+        ${qs}
+        <div class="row" style="justify-content:flex-end">
+          ${checked && allRight ? `<button class="primary" id="start">Start the task →</button>`
+            : `<button class="primary" id="chk" ${CHECK.questions.every(q => C.answers[q.id]) ? "" : "disabled"}>Check my answers</button>`}</div>
+      </div>
+    </div>${shelfHTML()}`;
+  document.getElementById("imgbox").onclick = () => { document.getElementById("zoomImg").src = "../" + CHECK.img;
+    document.getElementById("zoom").style.display = "flex"; };
+  document.querySelectorAll(".side input[type=radio]").forEach(r => r.onchange = () => {
+    C.answers[r.name] = r.value; C.dirty = true; render(); });
+  const chk = document.getElementById("chk");
+  if (chk) chk.onclick = () => { C.attempts++; C.dirty = false;
+    if (!C.firstTry) C.firstTry = Object.fromEntries(CHECK.questions.map(q => [q.id, C.answers[q.id]]));
+    render(); };
+  const st = document.getElementById("start");
+  if (st) st.onclick = () => { S.screen = "task"; S.i = 0; S.start = Date.now(); render(); window.scrollTo(0, 0); };
 }
 
 function tokenize(text) { return text.split(/(\s+)/); }
@@ -255,7 +364,7 @@ function tokenize(text) { return text.split(/(\s+)/); }
 function renderTask() {
   const id = S.order[S.i], item = ITEMS.find(x => x.id === id);
   const marks = S.marks[id] || (S.marks[id] = []);
-  const toks = tokenize(item.text);
+  const toks = tokenize(itemText(item));
   const markedIdx = new Set(marks.flatMap(m => m.span ? range(m.span[0], m.span[1]) : []));
   let wi = -1;
   const descHTML = toks.map(t => {
@@ -281,11 +390,12 @@ function renderTask() {
         <div class="panel" id="panel" style="display:${S.sel || S.missing ? "block" : "none"}">
           ${S.missing ? `<b>Something important is missing from the description</b>`
                       : `<div class="quote">“${esc(selText)}”</div>`}
-          ${S.missing ? "" : `<label>What kind of mistake?</label>
-          <select id="etype"><option value="">Choose…</option>${ERROR_TYPES.filter(t => t[0] !== "omission")
-            .map(t => `<option value="${t[0]}">${t[1]}</option>`).join("")}</select>`}
+          <label>What kind of mistake?</label>
+          <select id="etype"><option value="">Choose…</option>${ERROR_TYPES.filter(t => S.missing ? MISSING_TYPES.includes(t[0]) || t[0] === "other" : !MISSING_TYPES.includes(t[0]))
+            .map(t => `<option value="${t[0]}">${t[1]}</option>`).join("")}</select>
           <label>${S.missing ? "What is missing?" : "Why is this wrong?"}</label>
           <textarea id="why" placeholder="${S.missing ? "e.g. the French paragraph at the bottom is not described" : "e.g. the image says “BEDE”, not “BEET”"}"></textarea>
+          <div class="hint" id="whyMsg" style="margin:2px 0 0">Required: at least ${MIN_WHY_WORDS} words, explaining in your own words.</div>
           <div class="row" style="margin-top:8px"><button class="primary" id="save" disabled>Save mistake</button>
             <button class="ghost" id="cancel">Cancel</button></div>
         </div>
@@ -308,13 +418,18 @@ function renderTask() {
   document.onmouseup = () => { if (S.dragFrom !== null) { S.dragFrom = null; render(); } };
 
   const save = document.getElementById("save"), why = document.getElementById("why"), et = document.getElementById("etype");
-  const valid = () => save && (save.disabled = !(why.value.trim().length >= 3 && (S.missing || (et && et.value))));
+  const otherWhys = Object.values(S.marks).flat().map(m => m.why);
+  const valid = () => { if (!save) return;
+    const problem = rationaleProblem(why.value, S.missing ? "" : selText, otherWhys);
+    const msg = document.getElementById("whyMsg");
+    if (why.value.trim()) { msg.textContent = problem || "✓ Looks good."; msg.style.color = problem ? "#b42318" : "var(--ok)"; }
+    save.disabled = !!problem || !(et && et.value); };
   if (why && S.draft) { why.value = S.draft.why || ""; if (et) et.value = S.draft.type || ""; }
-  const keepDraft = () => { S.draft = { why: why.value, type: et ? et.value : "omission" }; valid(); persist(); };
+  const keepDraft = () => { S.draft = { why: why.value, type: et ? et.value : "" }; valid(); persist(); };
   if (why) why.oninput = keepDraft; if (et) et.onchange = keepDraft;
   if (why) valid();
   if (save) save.onclick = () => {
-    marks.push(S.missing ? { type: "omission", span: null, text: "", why: why.value.trim(), t: Date.now() - S.start }
+    marks.push(S.missing ? { type: et.value, span: null, text: "", why: why.value.trim(), t: Date.now() - S.start }
       : { type: et.value, span: S.sel, text: selText, why: why.value.trim(), t: Date.now() - S.start });
     S.totalMarks++; S.sel = null; S.missing = false; S.draft = null; checkBadges(); render(); };
   document.getElementById("cancel").onclick = () => { S.sel = null; S.missing = false; S.draft = null; render(); };
@@ -332,26 +447,45 @@ function paintSel() { document.querySelectorAll("#desc .w").forEach(w => { const
 function range(a, b) { const r = []; for (let i = a; i <= b; i++) r.push(i); return r; }
 
 function renderEnd() {
-  const data = { pid: S.pid, study: S.study, session: S.session, condition: S.cond, order: S.order,
-    shown_counts: Object.fromEntries(S.order.map(id => [id, S.cond === "none" ? null
-      : S.cond === "exact" ? TRUE_COUNT[id] : S.cond === "over" ? TRUE_COUNT[id] + 2 : Math.max(TRUE_COUNT[id] - 2, 0)])),
+  const data = { pid: S.pid, study: S.study, session: S.session, condition: S.cond, language: LANG, ai_pledge: S.aiPledge, order: S.order,
+    shown_info: Object.fromEntries(S.order.map(id => [id, shownInfo(id)])),
+    comprehension: { first_try: S.check.firstTry, attempts: S.check.attempts,
+      first_try_correct: S.check.firstTry ? CHECK.questions.filter(q => S.check.firstTry[q.id] === q.answer).length : null,
+      of: CHECK.questions.length },
     marks: S.marks, time_ms: S.times, finished: S.finished };
+  // QC flags for the researchers; the participant never sees these.
+  data.flags = {
+    fast_items: S.order.filter(id => (S.times[id] ?? 0) < MIN_ITEM_MS),
+    items_without_marks: S.order.filter(id => !(S.marks[id] || []).length),
+    left_page: S.leaves,
+    comprehension_failed_first_try: data.comprehension.first_try_correct !== null && data.comprehension.first_try_correct < CHECK.questions.length,
+  };
   $app.innerHTML = `<div class="card"><h1>Thank you!</h1>
     <p>You checked all ${ITEMS.length} descriptions and marked ${S.totalMarks} mistake${S.totalMarks === 1 ? "" : "s"}.</p>
     <p><span id="saveStat"></span></p>
-    <p>Your completion code: <b>COMPLETION-CODE-HERE</b><br>
-    <span class="muted">In the real study this button sends you back to Prolific automatically.</span></p>
+    <p>Your completion code: <b>COMPLETION-CODE-HERE</b></p>
+    <p><button class="primary" id="back">Back to Prolific</button>
+    <span class="muted" style="font-size:14px">&nbsp;Sends you back with the code filled in (not wired up in the mockup).</span></p>
+    <div ${CLEAN ? 'style="display:none"' : ""}>
+    <h2>Test only: quality-control flags</h2>
+    <p class="muted" style="font-size:14px">Items under ${MIN_ITEM_MS / 1000} s: ${data.flags.fast_items.join(", ") || "none"} ·
+      Items with no marks: ${data.flags.items_without_marks.join(", ") || "none"} ·
+      Practice first try: ${data.comprehension.first_try_correct ?? "–"}/${data.comprehension.of} ·
+      Left the page: ${Object.values(S.leaves).reduce((a, b) => a + b, 0)} time(s)</p>
     <h2>Test only: the data this session would save</h2>
     <pre>${esc(JSON.stringify(data, null, 2))}</pre>
-    <button class="ghost" id="dl">Download JSON</button> <button class="ghost" id="again">Restart</button></div>${shelfHTML()}`;
+    <button class="ghost" id="dl">Download JSON</button> <button class="ghost" id="again">Restart</button></div></div>${shelfHTML()}`;
   document.getElementById("dl").onclick = () => { const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     a.download = `mockup_${S.pid}_${S.cond}.json`; a.click(); };
   document.getElementById("again").onclick = () => { resetSaved(); location.href = location.pathname + "?cond=" + S.cond; };
 }
 
-if (!restore() && params.get("screen") === "task") { S.screen = "task"; S.start = Date.now(); }  // test shortcut
+const restored = restore();
+if (!(S.cond in CONDITIONS)) S.cond = "none";   // state saved by the old 4-condition mockup
+if (!restored && params.get("screen") === "task") { S.screen = "task"; S.start = Date.now(); }  // test shortcut
 condSel.value = S.cond;
+if (CLEAN) document.querySelector(".devbar").style.display = "none";
 document.getElementById("zoom").onclick = () => document.getElementById("zoom").style.display = "none";
 render();
 </script>
