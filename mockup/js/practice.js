@@ -70,6 +70,7 @@ startButton.addEventListener("click", () => {
 document.getElementById("imgbox").addEventListener("click", () => showZoom(CHECK.img));
 document.getElementById("app").insertAdjacentHTML("beforeend", shelfHTML());
 document.getElementById("app").insertAdjacentHTML("beforeend", '<div id="zoom" class="zoom"><img id="zoomImg" alt=""></div>');
+
 setupZoom();
 renderQuestions(checked);
 updateButtons();

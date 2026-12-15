@@ -40,8 +40,11 @@ export const S = {
 const h = hashStr(S.pid);
 const ids = ITEMS.map(x => x.id);
 const k = h % ids.length;
+
 S.order = ids.slice(k).concat(ids.slice(0, k));
+
 const requestedCondition = params.get("cond");
+
 S.cond = requestedCondition in CONDITIONS
   ? requestedCondition
   : (Math.floor(h / ids.length) % 2 ? "types" : "none");
