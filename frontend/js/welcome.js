@@ -2,6 +2,7 @@ import { S } from "./state.js";
 import { CONDITIONS, params, CLEAN } from "./config.js";
 import { persist, restore } from "./storage.js";
 import { shelfHTML, setupZoom } from "./utils.js";
+import { createParticipant } from "./db.js";
 
 restore();
 if (!(S.cond in CONDITIONS)) S.cond = "none";
@@ -15,7 +16,11 @@ if (conditionSelect) {
   });
 }
 const pidInfo = document.getElementById("pidInfo");
-if (pidInfo) pidInfo.textContent = "PID: " + S.pid;
+if (pidInfo) {
+  pidInfo.textContent = "PID: " + S.pid;
+  createParticipant(S.pid); 
+}
+
 if (CLEAN) document.querySelector(".devbar")?.style.setProperty("display", "none");
 
 const app = document.getElementById("app");

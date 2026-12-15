@@ -18,4 +18,19 @@ async function testDatabase() {
     }
 }
 
-testDatabase();
+// testDatabase();
+
+export async function createParticipant(prolific_id) {
+    const { data, error } = await supabase
+        .from('participants')
+        .insert([
+            { 
+                prolific_id: prolific_id,
+            }
+        ]);
+
+    if (error) {
+        console.error('err:', error);
+        return;
+    }
+}
