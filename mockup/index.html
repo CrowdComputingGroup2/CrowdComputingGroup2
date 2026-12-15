@@ -4,71 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fluent but Wrong – study mockup</title>
-<style>
-  :root { --bg:#f4f5f7; --card:#fff; --ink:#1b2333; --muted:#667085; --line:#e2e5ea;
-          --accent:#2b3bd6; --mark:#fff1c2; --markline:#e0b100; --sel:#dfe3ff; --ok:#12805c; }
-  html, body { height:100%; }
-  * { box-sizing:border-box; }
-  body { margin:0; font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); display:flex; flex-direction:column; }
-  .devbar { background:#1b2333; color:#e8eaf0; flex:none; font-size:13px; padding:6px 14px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
-  .devbar b { color:#9fb0ff; }
-  .devbar select, .devbar button { font:inherit; }
-  main { flex:1; min-height:0; width:100%; padding:20px 28px 16px; display:flex; flex-direction:column; }
-  main > .card { max-width:900px; margin:auto; width:100%; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:28px 34px; box-shadow:0 1px 2px rgba(16,24,40,.05); }
-  h1 { font-size:24px; margin:0 0 10px; } h2 { font-size:17px; margin:18px 0 6px; }
-  button.primary { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:11px 20px; font:inherit; font-weight:600; cursor:pointer; }
-  button.primary:disabled { opacity:.4; cursor:not-allowed; }
-  button.ghost { background:#fff; border:1px solid #cfd4dc; border-radius:8px; padding:8px 14px; font:inherit; cursor:pointer; }
-  .muted { color:var(--muted); }
-  .types { display:grid; grid-template-columns:1fr; gap:6px; font-size:14px; }
-  .types div b { display:inline-block; min-width:0; }
-
-  /* task screen */
-  .topline { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex:none; }
-  .progress { flex:1; height:6px; background:var(--line); border-radius:3px; margin:0 16px; overflow:hidden; }
-  .progress > i { display:block; height:100%; background:var(--accent); }
-  .task { flex:1; min-height:0; display:grid; grid-template-columns: 1.1fr 1fr; gap:20px; }
-  .side { min-height:0; overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
-  .imgbox { background:#e9ebef; border:1px solid var(--line); border-radius:12px; display:flex; align-items:center; justify-content:center; min-height:0; cursor:zoom-in; overflow:hidden; padding:12px; }
-  .imgbox img { max-width:100%; max-height:100%; object-fit:contain; }
-  .zoom { position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; cursor:zoom-out; z-index:50; }
-  .zoom img { max-width:95vw; max-height:95vh; }
-  .quota { border-radius:8px; padding:10px 14px; margin-bottom:12px; background:#f0f2ff; border:1px solid #cdd3fb; }
-  .desc { font-size:18px; line-height:1.95; user-select:none; padding:14px 16px; border:1px solid var(--line); border-radius:8px; background:#fafbfc; }
-  .desc span.w { border-radius:3px; padding:1px 0; cursor:pointer; }
-  .desc span.w:hover { background:#eee; }
-  .desc span.w.sel { background:var(--sel); }
-  .desc span.w.marked { background:var(--mark); box-shadow: inset 0 -2px 0 var(--markline); }
-  .hint { font-size:13px; color:var(--muted); margin:6px 0 12px; }
-  .panel { border:1px solid #cdd3fb; border-radius:10px; padding:12px 14px; margin:10px 0; background:#f7f8ff; display:none; }
-  .panel label { display:block; font-size:13px; font-weight:600; margin:8px 0 3px; }
-  .panel select, .panel textarea { width:100%; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
-  .panel textarea { min-height:70px; resize:vertical; }
-  .quote { font-style:italic; background:#fff; padding:4px 8px; border-left:3px solid var(--accent); }
-  .marks { list-style:none; padding:0; margin:8px 0; }
-  .marks li { border:1px solid var(--line); border-radius:7px; padding:7px 10px; margin-bottom:6px; font-size:14px; display:flex; justify-content:space-between; gap:10px; }
-  .marks li .x { cursor:pointer; color:#a33; border:0; background:none; font-size:16px; }
-  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  .counter { font-weight:600; }
-
-  /* bookshelf */
-  .shelf { flex:none; margin-top:14px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 16px 0; color:var(--muted); }
-  .shelf .label { font-size:12px; letter-spacing:.04em; text-transform:uppercase; font-weight:600; color:var(--ink); }
-  .shelfhead { display:flex; gap:14px; align-items:baseline; flex-wrap:wrap; }
-  .shelfhead .sub { font-size:13px; } .shelfhead .right { margin-left:auto; }
-  .books { display:flex; align-items:flex-end; gap:5px; }
-  .bslot { width:78px; display:flex; flex-direction:column; align-items:center; padding-bottom:4px; cursor:help; }
-  .bname { font-size:10.5px; line-height:1.2; text-align:center; color:#a3aab8; }
-  .bname.on { color:var(--ink); font-weight:600; }
-  .shelf .rowb { display:flex; align-items:flex-end; gap:4px; min-height:56px; border-bottom:6px solid #d5d9e0; padding-top:4px; }
-  .book { width:18px; border-radius:2px 2px 0 0; }
-  .book.empty { background:#f4f5f7; border:1px dashed #c3c9d3; border-bottom:0; }
-  .badge { width:36px; height:36px; display:flex; align-items:center; justify-content:center; font-size:26px; border-radius:6px; }
-  .badge.locked { filter:grayscale(1); opacity:.3; }
-  .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#1b2333; color:#fff; padding:10px 18px; border-radius:8px; display:none; z-index:60; }
-  pre { background:#f4f5f7; padding:12px; border-radius:8px; max-height:45vh; overflow:auto; font-size:12px; }
-</style>
+<link rel="stylesheet" href="design.css">
 </head>
 <body>
 <div class="devbar">
