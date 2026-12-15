@@ -9,15 +9,13 @@ async function testDatabase() {
     const { data, error } = await supabase
         .from('test')
         .insert([
-            { message: 'test' }
-        ])
-        .select();
+            { message: 'hi this is a test // alice' }
+        ]);
 
     if (error) {
         console.error('err:', error);
         return;
     }
-    console.log('saved:', data);
 }
 
-// testDatabase();
+testDatabase();
