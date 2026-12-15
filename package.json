@@ -1,0 +1,31 @@
+{
+  "dependencies": {
+    "@supabase/server": "^1.10.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
+    "vite": "^8.4.4"
+  },
+  "name": "crowdcomputinggroup2",
+  "version": "1.0.0",
+  "description": "300 images from digitized Dutch books in the DBNL collection, each with the AI-generated description (alt text) that came with it. Choose the items for your ground-truth set from this pool.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NCHWU/CrowdComputingGroup2.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/NCHWU/CrowdComputingGroup2/issues"
+  },
+  "homepage": "https://github.com/NCHWU/CrowdComputingGroup2#readme"
+}

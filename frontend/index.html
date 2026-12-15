@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fluent but Wrong – Welcome</title>
+  <link rel="stylesheet" href="design.css">
+</head>
+<body>
+  <div class="devbar">
+    <b>TEST MOCKUP</b>
+    <span>Condition: <select id="condSel">
+      <option value="none">No information</option>
+      <option value="types">Error types shown</option>
+    </select></span>
+    <span id="pidInfo"></span>
+    <span class="muted" style="color:#aaa">Error counts per item are placeholders until the ground truth is done.</span>
+  </div>
+  <main id="app">
+    <div class="card">
+      <h1>Checking AI descriptions of old book images</h1>
+      <p>Libraries use AI to write descriptions of images in digitized books, so blind and visually impaired readers can access them. These descriptions read well, but they are not always right.</p>
+      <p>In this study you will see <b>6 images</b> from old Dutch books, each with its AI-written description. Your task is to find the mistakes in each description. This takes about 13 minutes, including a short practice question first.</p>
+      <p><b>Payment:</b> you receive £2.80 (about €3.25) through Prolific when you finish, which is about €15 per hour.</p>
+      <p class="muted">Your answers are stored anonymously and only used for a TU Delft course project (CS4145). You can stop at any time by closing this page.</p>
+      <label><input type="checkbox" id="consent"> I have read the above and agree to take part.</label>
+      <p><button class="primary" id="go" disabled>Continue</button></p>
+    </div>
+  </main>
+  <div class="zoom" id="zoom"><img id="zoomImg" alt=""></div>
+  <div class="toast" id="toast"></div>
+  <script type="module" src="./js/welcome.js"></script>
+  <script type="module" src="./js/db.js"></script>
+</body>
+</html>
