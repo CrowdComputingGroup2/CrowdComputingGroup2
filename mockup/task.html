@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fluent but Wrong – Task</title>
+  <link rel="stylesheet" href="design.css">
+</head>
+<body>
+  <main id="app">
+    <div class="topline">
+      <span class="muted" id="itemProgress"></span>
+      <div class="progress"><i id="progressBar"></i></div>
+      <span class="muted"><span id="saveStat"></span> · <span id="itemKind"></span></span>
+    </div>
+    <div class="task">
+      <div class="imgbox" id="imgbox"><img id="itemImg" alt="Book image"></div>
+      <div class="side">
+        <div id="quota"></div>
+        <div class="desc" id="desc"></div>
+        <div class="hint">Click a word, or drag across words, to mark a mistake.</div>
+        <div class="panel" id="panel" style="display:none">
+          <div id="selectedQuote"></div>
+          <label>What kind of mistake?</label>
+          <select id="etype"><option value="">Choose…</option></select>
+          <label id="whyLabel">Why is this wrong?</label>
+          <textarea id="why"></textarea>
+          <div class="hint" id="whyMsg" style="margin:2px 0 0"></div>
+          <div class="row" style="margin-top:8px">
+            <button class="primary" id="save" disabled>Save mistake</button>
+            <button class="ghost" id="cancel">Cancel</button>
+          </div>
+        </div>
+        <div class="row">
+          <button class="ghost" id="missing">＋ Something is missing</button>
+          <span class="counter" id="counter"></span>
+        </div>
+        <ul class="marks" id="marksList"></ul>
+        <div class="row" style="justify-content:flex-end;margin-top:14px">
+          <button class="primary" id="next">Done with this description →</button>
+        </div>
+      </div>
+    </div>
+    <div id="shelf"></div>
+  </main>
+  <div class="zoom" id="zoom"><img id="zoomImg" alt=""></div>
+  <div class="toast" id="toast"></div>
+  <script type="module" src="js/task.js"></script>
+</body>
+</html>

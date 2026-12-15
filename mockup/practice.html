@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fluent but Wrong – Practice</title>
+  <link rel="stylesheet" href="design.css">
+</head>
+<body>
+  <main id="app">
+    <div class="topline">
+      <span class="muted">Practice: check that the kinds of mistakes are clear</span>
+      <div class="progress"><i style="width:0"></i></div>
+      <span class="muted"><span id="saveStat"></span></span>
+    </div>
+    <div class="task">
+      <div class="imgbox" id="imgbox"><img id="practiceImg" alt="Practice image"></div>
+      <div class="side">
+        <div class="desc" id="practiceText" style="font-size:16px;line-height:1.7"></div>
+        <p class="hint">This practice description has three planted mistakes. It is not part of the task and does not count.</p>
+        <div id="questions"></div>
+        <div class="row" style="justify-content:flex-end">
+          <button class="primary" id="start" hidden>Start the task →</button>
+          <button class="primary" id="checkAnswers" disabled>Check my answers</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div class="zoom" id="zoom"><img id="zoomImg" alt=""></div>
+  <div class="toast" id="toast"></div>
+  <script type="module" src="js/practice.js"></script>
+</body>
+</html>
