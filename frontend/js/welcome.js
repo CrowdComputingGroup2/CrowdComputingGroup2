@@ -16,9 +16,10 @@ if (conditionSelect) {
   });
 }
 const pidInfo = document.getElementById("pidInfo");
+
 if (pidInfo) {
   pidInfo.textContent = "PID: " + S.pid;
-  createParticipant(S.pid); 
+  await createParticipant(S.pid); 
 }
 
 if (CLEAN) document.querySelector(".devbar")?.style.setProperty("display", "none");

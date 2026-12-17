@@ -3,6 +3,7 @@ import { CHECK } from "./data.js";
 import { LANG, params } from "./config.js";
 import { persist, restore, paintSaveState } from "./storage.js";
 import { askText, esc, typeName, showZoom, setupZoom, shelfHTML } from "./utils.js";
+import { updateStatus } from "./db.js";
 
 restore();
 const image = document.getElementById("practiceImg");
@@ -59,10 +60,11 @@ checkButton.addEventListener("click", () => {
   updateButtons();
 });
 
-startButton.addEventListener("click", () => {
+startButton.addEventListener("click", async () => {
   S.screen = "task";
   S.i = 0;
   S.start = Date.now();
+  await updateStatus("started");
   persist();
   window.location.href = "task.html" + location.search;
 });
