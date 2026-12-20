@@ -1,5 +1,5 @@
 import { S } from "./state.js";
-import { ITEMS, CHECK } from "./data.js";
+import { CHECK } from "./data.js";
 import { LANG, CLEAN, MIN_ITEM_MS } from "./config.js";
 import { persist, restore, resetSaved, paintSaveState } from "./storage.js";
 import { esc, shelfHTML, shownInfo } from "./utils.js";
@@ -39,7 +39,7 @@ data.flags = {
 
 document.getElementById("finalCard").innerHTML = `
   <h1>Thank you!</h1>
-  <p>You checked all ${ITEMS.length} descriptions and marked ${S.totalMarks} mistake${S.totalMarks === 1 ? "" : "s"}.</p>
+  <p>You checked all ${S.n_samples} descriptions and marked ${S.totalMarks} mistake${S.totalMarks === 1 ? "" : "s"}.</p>
   <p><span id="saveStat"></span></p>
   <p>Your completion code: <b>COMPLETION-CODE-HERE</b></p>
   <p><button class="primary" id="back">Back to Prolific</button>

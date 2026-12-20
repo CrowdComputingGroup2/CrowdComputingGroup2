@@ -23,7 +23,7 @@ export async function createParticipant(prolific_id) {
         throw error;
     }
 
-    localStorage.setItem('participant_token', data.token);
+    localStorage.setItem('fbw_participant_token', data.token);
     return data.token;
 }
 
@@ -66,7 +66,7 @@ export async function addSample(item_id) {
 }
 
 export async function updateStatus(status) {
-    const token = localStorage.getItem('participant_token');
+    const token = localStorage.getItem('fbw_participant_token');
     const { data, error } = await supabase.functions.invoke(
         'participants',
         {
@@ -82,5 +82,28 @@ export async function updateStatus(status) {
         console.error('Update error:', error);
         throw error;
     }
+    return data;
+}
+
+export async function addParticipantSample(token, sample_id) {
+    const { data, error } = await supabase.functions.invoke(
+        'participant-samples',
+        {
+            body: {
+                action: 'create',
+                token,
+                sample_id
+            }
+        }
+    );
+
+    if (error) {
+        console.error("Create error:", error);
+
+        const response = await error.context;
+        console.error("Server response:", await response.text());
+        throw error;
+    }
+
     return data;
 }

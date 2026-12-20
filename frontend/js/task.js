@@ -1,12 +1,25 @@
-import { S, checkBadges } from "./state.js";
-import { ITEMS, ERROR_TYPES, MISSING_TYPES, SPAN_TYPES } from "./data.js";
+import { S, checkBadges, hashStr } from "./state.js";
+import { loadItems, ERROR_TYPES, MISSING_TYPES, SPAN_TYPES } from "./data.js";
 import { LANG, params, MIN_ITEM_MS, MIN_WHY_WORDS } from "./config.js";
 import { persist, restore, paintSaveState, setupPersistenceListeners } from "./storage.js";
 import { esc, tokenize, range, typeName, rationaleProblem, quotaText, shownInfo, showZoom, setupZoom, shelfHTML } from "./utils.js";
-import { updateStatus } from "./db.js";
+import { addParticipantSample, updateStatus } from "./db.js";
 
 restore();
 setupPersistenceListeners();
+
+const ITEMS = await loadItems();
+const ids = ITEMS.map(item => item.id);
+const k = hashStr(S.pid) % ids.length;
+const rotated = ids.slice(k).concat(ids.slice(0, k));
+
+if (!S.order || S.order.length === 0) {
+    S.order = rotated.slice(0, S.n_samples);
+}
+
+// console.log("Loaded items:", ITEMS);
+// console.log("First item:", ITEMS[0]);
+// console.log("First item keys:", Object.keys(ITEMS[0]));
 
 if (!S.start) S.start = Date.now();
 
@@ -16,6 +29,14 @@ const item = ITEMS.find(candidate => candidate.id === itemId);
 if (!item) {
   window.location.href = "final.html" + location.search;
 }
+
+// console.log("Participant token:", S.token);
+// console.log("Current item ID:", itemId);
+// console.log("Item ID type:", typeof itemId);
+// console.log("Order:", S.order);
+// console.log("Current index:", S.i);
+
+await addParticipantSample(S.token, itemId);
 
 let marks = S.marks[itemId] || (S.marks[itemId] = []);
 const description = LANG === "en"
@@ -28,8 +49,8 @@ const markedIndices = new Set(marks.flatMap(mark => mark.span ? range(mark.span[
 
 let wordIndex = -1;
 
-document.getElementById("itemProgress").textContent = `Description ${S.i + 1} of ${ITEMS.length}`;
-document.getElementById("progressBar").style.width = `${100 * S.i / ITEMS.length}%`;
+document.getElementById("itemProgress").textContent = `Description ${S.i + 1} of ${S.n_samples}`;
+document.getElementById("progressBar").style.width = `${100 * (S.i+1) / S.n_samples}%`;
 document.getElementById("itemKind").textContent = item.type === "cover" ? "Title page" : "Illustration";
 document.getElementById("itemImg").src = item.img;
 document.getElementById("itemImg").alt = `Book image ${item.id}`;
@@ -59,6 +80,7 @@ const typeSelect = document.getElementById("etype");
 const why = document.getElementById("why");
 const whyLabel = document.getElementById("whyLabel");
 const saveButton = document.getElementById("save");
+const nextButton = document.getElementById("next");
 const whyMsg = document.getElementById("whyMsg");
 const selectedText = S.sel ? words.slice(S.sel[0], S.sel[1] + 1).join(" ") : "";
 
@@ -186,16 +208,15 @@ function renderMarks() {
   });
 }
 
-document.getElementById("next").textContent =
-  S.i + 1 < ITEMS.length ? "Done with this description →" : "Finish";
-document.getElementById("next").addEventListener("click", async () => {
+nextButton.textContent = S.i + 1 < S.n_samples ? "Done with this description →" : "Finish";
+nextButton.addEventListener("click", async () => {
   S.times[itemId] = Date.now() - S.start;
   S.sel = null;
   S.missing = false;
   S.draft = null;
   S.i++;
   S.start = Date.now();
-  if (S.i >= ITEMS.length) {
+  if (S.i >= S.n_samples) {
     S.finished = new Date().toISOString();
     checkBadges();
     persist();

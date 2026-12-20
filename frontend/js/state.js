@@ -1,5 +1,7 @@
 import { params, CONDITIONS } from "./config.js";
-import { ITEMS } from "./data.js";
+import { loadItems } from "./data.js";
+
+const ITEMS = await loadItems();
 
 export const hashStr = str => {
   let h = 0;
@@ -8,6 +10,7 @@ export const hashStr = str => {
 };
 
 const pid = params.get("PROLIFIC_PID") ||
+  localStorage.getItem("fbw_test_pid") ||
   (() => {
     const t = "TEST-" + Math.random().toString(36).slice(2, 8);
     localStorage.setItem("fbw_test_pid", t);
@@ -16,6 +19,7 @@ const pid = params.get("PROLIFIC_PID") ||
 
 export const S = {
   pid,
+  token: localStorage.getItem("fbw_participant_token"),
   study: params.get("STUDY_ID") || "",
   session: params.get("SESSION_ID") || "",
   cond: null,
@@ -34,14 +38,16 @@ export const S = {
   badges: new Set(),
   missing: false,
   draft: null,
-  finished: null
+  finished: null,
+  n_samples: 5, 
 };
 
 const h = hashStr(S.pid);
 const ids = ITEMS.map(x => x.id);
 const k = h % ids.length;
 
-S.order = ids.slice(k).concat(ids.slice(0, k));
+const orderedIds = ids.slice(k).concat(ids.slice(0, k));
+S.order = orderedIds.slice(0, S.n_samples);
 
 const requestedCondition = params.get("cond");
 

@@ -1,10 +1,12 @@
-export const ITEMS = [
-  { id: "P083", img: "images/P083_vinc015onec01_01_tpg.gif", type: "cover", text: "Kaft, met de tekst: DE ONECHTHEID VAN HET OERA LINDA-BÔK, AANGETOOND UIT DE TAALWAAR WAARIN HET IS GESCHREVEN, DOOR J. BECKERING VINCKERS, HAARLEM, ERVEN F. BOHN, 1876, op een verouderd, lichtgeel papier met vlekken, in zwart klassiek lettertype." },
-  { id: "P226", img: "images/P226_crem001fabr01_01_tpg.gif", type: "cover", text: 'Kaft, met de tekst: "FABRIEKS KINDEREN. EEN BEET, DOCH NIET OM GELD, VAN J. J. CREMER. TE ARNHEM, BIJ D. A. THIEME. 1863.", op een verouderde, lichtgele achtergrond met zwart gedrukte tekst in een klassiek lettertype, versierd met decoratieve lijnen en twee stempels aan de onderzijde.' },
-  { id: "P228", img: "images/P228_drie015crit01_01_tpg.gif", type: "cover", text: "Kaft, met de tekst: CRITISCH OVERZICHT DER NIEUWE SPELLING TAALSTUDIE DOOR PROF E. VAN DRIESSCHE GENT C. VYT, BOEKHANDELAAR, Nederzeldstraat, 34 BRUSSEL, H. MANCEAUX, BOEKHANDELAIR, Stoofstraat, 20 1865, witte achtergrond met zwarte tekst in een klassiek lettertype, centraal uitgelijst met decoratieve lijnen tussen de tekstblokken." },
-  { id: "P249", img: "images/P249_bild002jvan07_01_tpg.gif", type: "cover", text: 'Kaft, met de tekst: "GALANTE DICHTLUIMEN. MDCC LXXX. De Prijs is 15 Stuivers.", op een beige achtergrond met donkerbruine, sierlijke teksten in een klassiek lettertype, omgeven door een decoratieve, bloemachtige rand en ornamenten boven en onder de tekst.' },
-  { id: "P288", img: "images/P288_lenn006onze01ill01.gif", type: "illustration", text: 'Tekening, Kaart van het eiland der Batavieren, Een historische kaart die een landschap met rivieren, een eiland en een kamp toont, met bergen op de achtergrond, "KAART van een gedeelte van het Eiland der BATAVIEREN. Tekende door J. Alwarc.", Strak lijntekening in zwart-wit met een klassiek lettertype.' },
-  { id: "P025", img: "images/P025_loos005leve01ill01.gif", type: "illustration", text: 'Tekening, Interieur met vier personen in historische kledij, Een vrouw in een lange jurk wijst naar links terwijl ze naast een man met een snor staat, terwijl aan een tafel met een wit kleed twee andere personen zitten en in de achtergrond een buste op een sokkel staat, "X. Deel." en "A. Loosjes. F.", zwart-wit gravure met fijne lijnen en kruisarcering.' }
+
+import Papa from 'papaparse';
+
+export const GROUND_TRUTH = [
+    "P065", "P087", "P091", "P094", "P125", "P092",
+    "P010", "P024", "P057", "P140", "P186", "P255",
+    "P008", "P068", "P086", "P272", "P280",
+    "P013", "P083", "P226", "P228", "P249", "P288",
+    "P022", "P031", "P067", "P100", "P166", "P285"
 ];
 
 export const ITEMS_EN = {
@@ -47,3 +49,22 @@ export const CHECK = {
     { id: "q3", ask: 'The description says the man wears “een rode hoed” (a red hat).', ask_en: 'The description says the man wears “a red hat”.', rest: " What kind of mistake is this?", answer: "attribute", why: "The hat is there, but the woodcut is black and white, so it can't be red: the colour is wrong." }
   ]
 };
+
+export async function loadItems() {
+    const response = await fetch(`${import.meta.env.BASE_URL}pool.csv`);
+    const csv = await response.text();
+
+    const { data } = Papa.parse(csv, {
+        header: true,
+        skipEmptyLines: true
+    });
+
+    return data
+      .filter(row => GROUND_TRUTH.includes(row.item_id))
+      .map(row => ({
+          id: row.item_id,
+          img: row.image_file,
+          type: row.image_type,
+          text: row.alt_text
+      }));
+}
