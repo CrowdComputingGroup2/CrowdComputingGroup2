@@ -3,7 +3,7 @@ import { loadItems, ERROR_TYPES, MISSING_TYPES, SPAN_TYPES } from "./data.js";
 import { LANG, params, MIN_ITEM_MS, MIN_WHY_WORDS } from "./config.js";
 import { persist, restore, paintSaveState, setupPersistenceListeners } from "./storage.js";
 import { esc, tokenize, range, typeName, rationaleProblem, quotaText, shownInfo, showZoom, setupZoom, shelfHTML } from "./utils.js";
-import { addParticipantSample, updateStatus } from "./db.js";
+import { addParticipantSample, updateStatus, getTrueCounts } from "./db.js";
 
 restore();
 setupPersistenceListeners();
@@ -15,6 +15,7 @@ const rotated = ids.slice(k).concat(ids.slice(0, k));
 
 if (!S.order || S.order.length === 0) {
     S.order = rotated.slice(0, S.n_samples);
+    S.trueCounts = await getTrueCounts(S.order);
 }
 
 // console.log("Loaded items:", ITEMS);

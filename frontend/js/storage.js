@@ -70,11 +70,6 @@ export function restore() {
   if (!raw) return false;
   try {
     const saved = JSON.parse(raw);
-    console.log("RESTORE:", {
-        pid: S.pid,
-        savedIndex: saved.i,
-        savedOrder: saved.order
-    });
     for (const field of SAVED_FIELDS) {
       if (field in saved) S[field] = saved[field];
     }

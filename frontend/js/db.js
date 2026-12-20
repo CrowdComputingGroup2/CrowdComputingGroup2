@@ -65,6 +65,18 @@ export async function addSample(item_id) {
     return result;
 }
 
+export async function getTrueCounts(sampleIds) {
+    const { data, error } = await supabase.functions.invoke("samples", {
+        body: {
+            action: "counts",
+            sample_ids: sampleIds
+        }
+    });
+
+    if (error) throw error;
+    return data;
+}
+
 export async function updateStatus(status) {
     const token = localStorage.getItem('fbw_participant_token');
     const { data, error } = await supabase.functions.invoke(

@@ -1,5 +1,5 @@
 import { KEY_ROWS, MIN_WHY_WORDS } from "./config.js";
-import { ERROR_TYPES, TRUE_COUNTS } from "./data.js";
+import { ERROR_TYPES } from "./data.js";
 import { S, BADGES } from "./state.js";
 
 export const esc = value => String(value).replace(/[&<>"]/g, char =>
@@ -74,7 +74,7 @@ export function shelfHTML() {
 
 export function shownInfo(id) {
   return S.cond === "types"
-    ? ERROR_TYPES.map(type => type[0]).filter(key => (TRUE_COUNTS[id] || {})[key])
+    ? ERROR_TYPES.map(type => type[0]).filter(key => (S.trueCounts?.[id] || {})[key])
     : null;
 }
 
