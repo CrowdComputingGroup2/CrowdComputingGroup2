@@ -433,3 +433,22 @@ pre {
     overflow: auto;
     font-size: 12px;
 }
+
+/*image selection for omission errors*/
+
+#imageSelectionLayer {
+    position: absolute;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.image-selection-rect {
+    position: absolute;
+    border: 2px solid #2563eb;
+    background: rgba(37, 99, 235, 0.2);
+    box-sizing: border-box;
+}
+
+#itemImg {
+    touch-action: none;
+}

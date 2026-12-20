@@ -4,6 +4,8 @@ import { LANG, params, MIN_ITEM_MS, MIN_WHY_WORDS } from "./config.js";
 import { persist, restore, paintSaveState, setupPersistenceListeners } from "./storage.js";
 import { esc, tokenize, range, typeName, rationaleProblem, quotaText, shownInfo, showZoom, setupZoom, shelfHTML } from "./utils.js";
 import { addParticipantSample, updateStatus, getTrueCounts, completeParticipantSample, addParticipantErrors } from "./db.js";
+import { setupImageSelection } from "./imageSelection.js";
+
 
 restore();
 setupPersistenceListeners();
@@ -18,10 +20,6 @@ if (!S.order || S.order.length === 0) {
     S.trueCounts = await getTrueCounts(S.order);
 }
 
-// console.log("Loaded items:", ITEMS);
-// console.log("First item:", ITEMS[0]);
-// console.log("First item keys:", Object.keys(ITEMS[0]));
-
 if (!S.start) S.start = Date.now();
 
 const itemId = S.order[S.i];
@@ -31,15 +29,10 @@ if (!item) {
   window.location.href = "final.html" + location.search;
 }
 
-// console.log("Participant token:", S.token);
-// console.log("Current item ID:", itemId);
-// console.log("Item ID type:", typeof itemId);
-// console.log("Order:", S.order);
-// console.log("Current index:", S.i);
-
 await addParticipantSample(S.token, itemId);
 
 let marks = S.marks[itemId] || (S.marks[itemId] = []);
+
 const description = LANG === "en"
   ? (await import("./data.js")).ITEMS_EN[item.id]
   : item.text;
@@ -84,6 +77,12 @@ const saveButton = document.getElementById("save");
 const nextButton = document.getElementById("next");
 const whyMsg = document.getElementById("whyMsg");
 const selectedText = S.sel ? words.slice(S.sel[0], S.sel[1] + 1).join(" ") : "";
+
+const imgbox = document.getElementById("imgbox");
+const image = document.getElementById("itemImg");
+const imageSelection = setupImageSelection(imgbox, image, () => {
+    openPanel(true);
+});
 
 function updateSelection() {
   desc.querySelectorAll(".w").forEach(span => {
@@ -130,9 +129,17 @@ function openPanel(isMissing) {
     ? "e.g. the French paragraph at the bottom is not described"
     : 'e.g. the image says “BEDE”, not “BEET”';
   
-    typeSelect.innerHTML = '<option value="">Choose…</option>' +
-    ERROR_TYPES.filter(type => (isMissing ? MISSING_TYPES : SPAN_TYPES).includes(type[0]))
-      .map(type => `<option value="${type[0]}">${type[1]}</option>`).join("");
+    if (isMissing) {
+        typeSelect.innerHTML = '<option value="omission" selected>Omission</option>';
+        typeSelect.value = "omission";
+        typeSelect.disabled = true;
+    } else {
+        typeSelect.disabled = false;
+        typeSelect.innerHTML = '<option value="">Choose…</option>' +
+            ERROR_TYPES.filter(type => SPAN_TYPES.includes(type[0]))
+                .map(type => `<option value="${type[0]}">${type[1]}</option>`)
+                .join("");
+    }
   whyMsg.textContent = `Required: at least ${MIN_WHY_WORDS} words, explaining in your own words.`;
 
   if (S.draft) {
@@ -164,34 +171,69 @@ function keepDraft() {
 why.addEventListener("input", keepDraft);
 typeSelect.addEventListener("change", keepDraft);
 
+function resetValues() {
+  renderMarks();
+  desc.querySelectorAll(".w").forEach(span => {
+      span.classList.remove("sel");
+  });
+
+  panel.style.display = "none";
+  selectedQuote.innerHTML = "";
+  why.value = "";
+  typeSelect.value = "";
+}
+
 saveButton.addEventListener("click", () => {
   if (saveButton.disabled) return;
   const selectedText = S.sel ? words.slice(S.sel[0], S.sel[1] + 1).join(" ") : "";
   marks.push(S.missing
-    ? { type: typeSelect.value, span: null, text: "", why: why.value.trim(), selection_type: "image", image_region: null, t: Date.now() - S.start }
+    ? { type: typeSelect.value, span: null, text: "", why: why.value.trim(), selection_type: "image", image_region: imageSelection.getRegion(), t: Date.now() - S.start }
     : { type: typeSelect.value, span: S.sel, text: selectedText, why: why.value.trim(), selection_type: "text", image_region: null, t: Date.now() - S.start }
   );
   S.totalMarks++;
   S.sel = null;
   S.missing = false;
   S.draft = null;
+  imageSelection.stop();
+  imageSelection.clear();
   checkBadges();
   persist();
-  window.location.reload();
+  resetValues();
+});
+
+imgbox.addEventListener("click", event => {
+    if (imageSelection.shouldSuppressClick()) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+    }
+
+    showZoom(item.img);
 });
 
 document.getElementById("cancel").addEventListener("click", () => {
   S.sel = null;
   S.missing = false;
   S.draft = null;
+
+  imageSelection.stop();
+  imageSelection.clear();
+
+  panel.style.display = "none";
+  selectedQuote.innerHTML = "";
+  why.value = "";
+  typeSelect.value = "";
+
+  updateSelection();
+
   persist();
-  window.location.reload();
 });
 
 document.getElementById("missing").addEventListener("click", () => {
   S.sel = null;
   S.draft = null;
-  openPanel(true);
+  imageSelection.start();
+  panel.style.display = "none";
 });
 
 function renderMarks() {
@@ -207,7 +249,7 @@ function renderMarks() {
       marks.splice(Number(button.dataset.k), 1);
       S.totalMarks--;
       persist();
-      window.location.reload();
+      renderMarks();
     });
   });
 }
@@ -234,7 +276,6 @@ nextButton.addEventListener("click", async () => {
   }
 });
 
-document.getElementById("imgbox").addEventListener("click", () => showZoom(item.img));
 document.getElementById("app").insertAdjacentHTML("beforeend", shelfHTML());
 document.getElementById("app").insertAdjacentHTML("beforeend", '<div id="zoom" class="zoom"><img id="zoomImg" alt=""></div>');
 setupZoom();

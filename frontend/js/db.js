@@ -6,6 +6,7 @@ const ERROR_TYPE_MAP = {
     omission: "omission",
     attribute: "incorrect_attribute",
     transcription: "transcription_error",
+    other: "other",
 };
 
 const supabase = createClient(
