@@ -1,6 +1,13 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
 import Papa from 'papaparse';
 
+const ERROR_TYPE_MAP = {
+    hallucination: "hallucination",
+    omission: "omission",
+    attribute: "incorrect_attribute",
+    transcription: "transcription_error",
+};
+
 const supabase = createClient(
     import.meta.env.VITE_SUPABASE_URL,
     import.meta.env.VITE_SUPABASE_KEY
@@ -129,6 +136,35 @@ export async function addParticipantSample(token, sample_id) {
 
         const response = await error.context;
         console.error("Server response:", await response.text());
+        throw error;
+    }
+
+    return data;
+}
+
+export async function addParticipantErrors(token, sample_id, marks) {
+    const errors = marks.map(mark => ({
+        error_type: ERROR_TYPE_MAP[mark.type],
+        selection_type: mark.selection_type,
+        content: mark.text || null,
+        rationale: mark.why,
+        image_region: mark.image_region || null
+    }));
+
+    const { data, error } = await supabase.functions.invoke(
+        'participant-errors',
+        {
+            body: {
+                action: 'create',
+                token,
+                sample_id,
+                errors
+            }
+        }
+    );
+
+    if (error) {
+        console.error('Add participant errors error:', error);
         throw error;
     }
 

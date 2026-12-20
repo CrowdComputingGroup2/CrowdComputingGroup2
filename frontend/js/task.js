@@ -3,7 +3,7 @@ import { loadItems, ERROR_TYPES, MISSING_TYPES, SPAN_TYPES } from "./data.js";
 import { LANG, params, MIN_ITEM_MS, MIN_WHY_WORDS } from "./config.js";
 import { persist, restore, paintSaveState, setupPersistenceListeners } from "./storage.js";
 import { esc, tokenize, range, typeName, rationaleProblem, quotaText, shownInfo, showZoom, setupZoom, shelfHTML } from "./utils.js";
-import { addParticipantSample, updateStatus, getTrueCounts, completeParticipantSample } from "./db.js";
+import { addParticipantSample, updateStatus, getTrueCounts, completeParticipantSample, addParticipantErrors } from "./db.js";
 
 restore();
 setupPersistenceListeners();
@@ -120,6 +120,7 @@ document.addEventListener("mouseup", () => {
 
 function openPanel(isMissing) {
   S.missing = isMissing;
+  const selectedText = S.sel ? words.slice(S.sel[0], S.sel[1] + 1).join(" ") : "";
   panel.style.display = "block";
   selectedQuote.innerHTML = isMissing
     ? "<b>Something important is missing from the description</b>"
@@ -165,9 +166,11 @@ typeSelect.addEventListener("change", keepDraft);
 
 saveButton.addEventListener("click", () => {
   if (saveButton.disabled) return;
+  const selectedText = S.sel ? words.slice(S.sel[0], S.sel[1] + 1).join(" ") : "";
   marks.push(S.missing
-    ? { type: typeSelect.value, span: null, text: "", why: why.value.trim(), t: Date.now() - S.start }
-    : { type: typeSelect.value, span: S.sel, text: selectedText, why: why.value.trim(), t: Date.now() - S.start });
+    ? { type: typeSelect.value, span: null, text: "", why: why.value.trim(), selection_type: "image", image_region: null, t: Date.now() - S.start }
+    : { type: typeSelect.value, span: S.sel, text: selectedText, why: why.value.trim(), selection_type: "text", image_region: null, t: Date.now() - S.start }
+  );
   S.totalMarks++;
   S.sel = null;
   S.missing = false;
@@ -217,6 +220,7 @@ nextButton.addEventListener("click", async () => {
   S.draft = null;
   S.i++;
   S.start = Date.now();
+  await addParticipantErrors(S.token, itemId, marks); 
   await completeParticipantSample(S.token, itemId);
   if (S.i >= S.n_samples) {
     S.finished = new Date().toISOString();
