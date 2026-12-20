@@ -3,7 +3,7 @@ import { loadItems, ERROR_TYPES, MISSING_TYPES, SPAN_TYPES } from "./data.js";
 import { LANG, params, MIN_ITEM_MS, MIN_WHY_WORDS } from "./config.js";
 import { persist, restore, paintSaveState, setupPersistenceListeners } from "./storage.js";
 import { esc, tokenize, range, typeName, rationaleProblem, quotaText, shownInfo, showZoom, setupZoom, shelfHTML } from "./utils.js";
-import { addParticipantSample, updateStatus, getTrueCounts } from "./db.js";
+import { addParticipantSample, updateStatus, getTrueCounts, completeParticipantSample } from "./db.js";
 
 restore();
 setupPersistenceListeners();
@@ -217,6 +217,7 @@ nextButton.addEventListener("click", async () => {
   S.draft = null;
   S.i++;
   S.start = Date.now();
+  await completeParticipantSample(S.token, itemId);
   if (S.i >= S.n_samples) {
     S.finished = new Date().toISOString();
     checkBadges();

@@ -9,14 +9,11 @@ const supabase = createClient(
 
 export async function createParticipant(prolific_id) {
     const { data, error } = await supabase.functions.invoke(
-        'participants',
-        {
+        'participants', {
             body: {
                 action: 'create',
                 prolific_id
-            }
-        }
-    );
+            }});
 
     if (error) {
         console.error('Create error:', error);
@@ -117,5 +114,24 @@ export async function addParticipantSample(token, sample_id) {
         throw error;
     }
 
+    return data;
+}
+
+export async function completeParticipantSample(token, sample_id) {
+    const { data, error } = await supabase.functions.invoke(
+        'participant-samples',
+        {
+            body: {
+                action: 'complete',
+                token,
+                sample_id
+            }
+        }
+    );
+
+    if (error) {
+        console.error('Complete error:', error);
+        throw error;
+    }
     return data;
 }
