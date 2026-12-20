@@ -1,10 +1,9 @@
 .DS_Store
 *.zip
 .env
+*.csv
+*.xlsx
 
 node_modules/
 .idea/
 frontend/dist/
-
-pool.csv
-pool.xlsx
