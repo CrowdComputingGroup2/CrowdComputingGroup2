@@ -3,6 +3,7 @@
     "@supabase/server": "^1.10.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
+    "papaparse": "^5.7.2",
     "vite": "^8.4.4"
   },
   "name": "crowdcomputinggroup2",
