@@ -7,7 +7,7 @@ export const hashStr = str => {
   return h;
 };
 
-const pid = params.get("PROLIFIC_PID") || localStorage.getItem("fbw_test_pid") ||
+const pid = params.get("PROLIFIC_PID") ||
   (() => {
     const t = "TEST-" + Math.random().toString(36).slice(2, 8);
     localStorage.setItem("fbw_test_pid", t);

@@ -3,6 +3,7 @@ import { ITEMS, ERROR_TYPES, MISSING_TYPES, SPAN_TYPES } from "./data.js";
 import { LANG, params, MIN_ITEM_MS, MIN_WHY_WORDS } from "./config.js";
 import { persist, restore, paintSaveState, setupPersistenceListeners } from "./storage.js";
 import { esc, tokenize, range, typeName, rationaleProblem, quotaText, shownInfo, showZoom, setupZoom, shelfHTML } from "./utils.js";
+import { updateStatus } from "./db.js";
 
 restore();
 setupPersistenceListeners();
@@ -187,7 +188,7 @@ function renderMarks() {
 
 document.getElementById("next").textContent =
   S.i + 1 < ITEMS.length ? "Done with this description →" : "Finish";
-document.getElementById("next").addEventListener("click", () => {
+document.getElementById("next").addEventListener("click", async () => {
   S.times[itemId] = Date.now() - S.start;
   S.sel = null;
   S.missing = false;
@@ -198,6 +199,7 @@ document.getElementById("next").addEventListener("click", () => {
     S.finished = new Date().toISOString();
     checkBadges();
     persist();
+    await updateStatus("completed");
     window.location.href = "final.html" + location.search;
   } else {
     persist();
