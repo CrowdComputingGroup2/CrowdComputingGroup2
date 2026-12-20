@@ -38,6 +38,10 @@ export async function createParticipant(prolific_id) {
     return data.token;
 }
 
+/**
+ * This uses the dataset file. Only accessible with this saved locally.
+ * Function only used to add samples to the database, so not needed anymore
+ */
 export async function addSample(item_id) {
     const response = await fetch(`${import.meta.env.BASE_URL}pool.csv`);
     if (!response.ok) { throw new Error("Could not load pool.csv");}

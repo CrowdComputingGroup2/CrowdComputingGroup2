@@ -1,5 +1,4 @@
 
-import Papa from 'papaparse';
 import check from '../check.json'; 
 import { getSample } from './db';
 
@@ -34,20 +33,14 @@ export const CHECK = {
 }; 
 
 export async function loadItems() {
-    const response = await fetch(`${import.meta.env.BASE_URL}pool.csv`);
-    const csv = await response.text();
+    const samples = await Promise.all(
+        GROUND_TRUTH.map(item_id => getSample(item_id))
+    );
 
-    const { data } = Papa.parse(csv, {
-        header: true,
-        skipEmptyLines: true
-    });
-
-    return data
-      .filter(row => GROUND_TRUTH.includes(row.item_id))
-      .map(row => ({
-          id: row.item_id,
-          img: row.image_file,
-          type: row.image_type,
-          text: row.alt_text
-      }));
+    return samples.map(sample => ({
+        id: sample.item_id,
+        img: sample.image_file,
+        type: sample.image_type,
+        text: sample.alt_text
+    }));
 }
