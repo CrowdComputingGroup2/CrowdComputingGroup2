@@ -1,7 +1,5 @@
 {
-  "img": "./images/P002__dit005ditb01ill0003.gif",
-  "text_en": "Woodcut, Man in a landscape, A man with a red hat holds a fish and carries a long stick over his shoulder. A dog walks at his feet. Black-and-white woodcut with clear lines.",
-  "text": "Houtsnede, Man in een landschap, Een man met een rode hoed houdt een vis vast en draagt een lange stok over zijn schouder. Een hond loopt aan zijn voeten. Zwart-wit houtsnede met duidelijke lijnen.",
+  "image_id": "P002",
   "options": ["hallucination", "omission", "attribute", "transcription"],
   "questions": [
     { "id": "q1", "ask": "The description says “Een hond loopt aan zijn voeten” (a dog walks at his feet).", "ask_en": "The description says “A dog walks at his feet”.", "rest": " What kind of mistake is this?", "answer": "hallucination", "why": "There is no dog in the image. The description adds something that is not there." },

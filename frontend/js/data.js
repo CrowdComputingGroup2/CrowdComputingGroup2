@@ -1,6 +1,7 @@
 
 import Papa from 'papaparse';
 import check from '../check.json'; 
+import { getSample } from './db';
 
 export const GROUND_TRUTH = [
     "P065", "P087", "P091", "P094", "P125", "P092",
@@ -21,7 +22,16 @@ export const ERROR_TYPES = [
 export const MISSING_TYPES = ["omission", "transcription", "other"];
 export const SPAN_TYPES = ["hallucination", "attribute", "transcription", "other"];
 
-export const CHECK = check; 
+const imageId = check.image_id; 
+const sample = await getSample(imageId);
+
+export const CHECK = {
+  img: sample.image_file,
+  text: sample.alt_text,
+  text_en: sample.alt_text_en_machine,
+  options: check.options,
+  questions: check.questions,
+}; 
 
 export async function loadItems() {
     const response = await fetch(`${import.meta.env.BASE_URL}pool.csv`);

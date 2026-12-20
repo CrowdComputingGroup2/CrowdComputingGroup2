@@ -6,6 +6,20 @@ const supabase = createClient(
     import.meta.env.VITE_SUPABASE_KEY
 );
 
+export async function getSample(item_id) {
+    const { data, error } = await supabase.functions.invoke(
+        'samples', {
+            body: {
+                action: 'get',
+                item_id
+            }});
+
+    if (error) {
+        console.error("Get sample error:", error);
+        throw error;
+    }
+    return data.data;
+}
 
 export async function createParticipant(prolific_id) {
     const { data, error } = await supabase.functions.invoke(
