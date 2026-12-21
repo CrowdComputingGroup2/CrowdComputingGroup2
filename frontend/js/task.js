@@ -3,7 +3,7 @@ import { loadItems, ERROR_TYPES, MISSING_TYPES, SPAN_TYPES } from "./data.js";
 import { LANG, params, MIN_ITEM_MS, MIN_WHY_WORDS } from "./config.js";
 import { persist, restore, paintSaveState, setupPersistenceListeners } from "./storage.js";
 import { esc, tokenize, range, typeName, rationaleProblem, quotaText, shownInfo, showZoom, setupZoom, shelfHTML } from "./utils.js";
-import { addParticipantSample, updateStatus, getTrueCounts, completeParticipantSample, addParticipantErrors } from "./db.js";
+import { addParticipantSample, updateStatus, getTrueCounts, completeParticipantSample, addParticipantErrors, setFirstErrorTime } from "./db.js";
 import { setupImageSelection } from "./imageSelection.js";
 
 
@@ -24,6 +24,7 @@ if (!S.start) S.start = Date.now();
 
 const itemId = S.order[S.i];
 const item = ITEMS.find(candidate => candidate.id === itemId);
+let firstError = false; 
 
 if (!item) {
   window.location.href = "final.html" + location.search;
@@ -32,7 +33,6 @@ if (!item) {
 await addParticipantSample(S.token, itemId);
 
 let marks = S.marks[itemId] || (S.marks[itemId] = []);
-
 const description = LANG === "en"
   ? (await import("./data.js")).ITEMS_EN[item.id]
   : item.text;
@@ -183,7 +183,7 @@ function resetValues() {
   typeSelect.value = "";
 }
 
-saveButton.addEventListener("click", () => {
+saveButton.addEventListener("click", async () => {
   if (saveButton.disabled) return;
   const selectedText = S.sel ? words.slice(S.sel[0], S.sel[1] + 1).join(" ") : "";
   marks.push(S.missing
@@ -194,6 +194,10 @@ saveButton.addEventListener("click", () => {
   S.sel = null;
   S.missing = false;
   S.draft = null;
+  if (!firstError) {
+    await setFirstErrorTime(S.token, itemId);
+  }
+  firstError = true; 
   imageSelection.stop();
   imageSelection.clear();
   checkBadges();

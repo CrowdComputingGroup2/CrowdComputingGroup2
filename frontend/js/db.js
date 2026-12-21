@@ -88,6 +88,25 @@ export async function addSample(item_id) {
     return result;
 }
 
+export async function setFirstErrorTime(token, sampleId) {
+    const { data, error } = await supabase.functions.invoke(
+        'participant-samples',
+        {
+            body: {
+                action: 'first_error',
+                token,
+                sample_id: sampleId
+            }
+        }
+    );
+
+    if (error) {
+        console.error('Update first-error-time error:', error);
+        throw error;
+    }
+    return data;
+}
+
 export async function getTrueCounts(sampleIds) {
     const { data, error } = await supabase.functions.invoke("samples", {
         body: {
