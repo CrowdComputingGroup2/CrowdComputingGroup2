@@ -1,7 +1,6 @@
 import { S } from "./state.js";
 import { ERROR_TYPES } from "./data.js";
 import { persist, restore } from "./storage.js";
-import { shelfHTML } from "./utils.js";
 
 restore();
 
@@ -26,4 +25,3 @@ go.addEventListener("click", () => {
   window.location.href = "practice.html" + location.search;
 });
 
-document.getElementById("app").insertAdjacentHTML("beforeend", shelfHTML());

@@ -2,7 +2,7 @@ import { S } from "./state.js";
 import { CHECK } from "./data.js";
 import { LANG, CLEAN, MIN_ITEM_MS } from "./config.js";
 import { persist, restore, resetSaved, paintSaveState } from "./storage.js";
-import { esc, shelfHTML, shownInfo } from "./utils.js";
+import { esc, shownInfo } from "./utils.js";
 
 restore();
 S.badges.add("done");
@@ -72,6 +72,5 @@ document.getElementById("again")?.addEventListener("click", () => {
   location.href = "index.html?cond=" + S.cond;
 });
 
-document.getElementById("app").insertAdjacentHTML("beforeend", shelfHTML());
 persist();
 paintSaveState();

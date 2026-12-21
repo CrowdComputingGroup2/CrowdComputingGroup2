@@ -2,7 +2,7 @@ import { S, checkBadges, hashStr } from "./state.js";
 import { loadItems, ERROR_TYPES, MISSING_TYPES, SPAN_TYPES } from "./data.js";
 import { LANG, params, MIN_ITEM_MS, MIN_WHY_WORDS } from "./config.js";
 import { persist, restore, paintSaveState, setupPersistenceListeners } from "./storage.js";
-import { esc, tokenize, range, typeName, rationaleProblem, quotaText, shownInfo, showZoom, setupZoom, shelfHTML } from "./utils.js";
+import { esc, tokenize, range, typeName, rationaleProblem, quotaText, shownInfo, showZoom, setupZoom } from "./utils.js";
 import { addParticipantSample, updateStatus, getTrueCounts, completeParticipantSample, addParticipantErrors, setFirstErrorTime } from "./db.js";
 import { setupImageSelection } from "./imageSelection.js";
 
@@ -280,7 +280,6 @@ nextButton.addEventListener("click", async () => {
   }
 });
 
-document.getElementById("app").insertAdjacentHTML("beforeend", shelfHTML());
 document.getElementById("app").insertAdjacentHTML("beforeend", '<div id="zoom" class="zoom"><img id="zoomImg" alt=""></div>');
 setupZoom();
 renderMarks();

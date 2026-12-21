@@ -49,28 +49,6 @@ export function rationaleProblem(text, selectedText, otherWhys) {
   return "";
 }
 
-export function shelfHTML() {
-  const books = S.order.map((_, index) => index < S.i || location.pathname.endsWith("final.html")
-    ? `<div class="book" style="height:${44 + (index * 7) % 16}px;background:${["#2b3bd6", "#5b6b8c", "#12805c", "#8a94a6", "#3d4a66", "#7c86f0"][index % 6]}"></div>`
-    : `<div class="book empty" style="height:50px"></div>`).join("");
-  const done = location.pathname.endsWith("final.html") ? S.order.length : S.i;
-  const badges = BADGES.map(([key, icon, name]) => {
-    const unlocked = S.badges.has(key);
-    return `<div class="bslot" title="${unlocked ? "Unlocked: " : "Locked – unlock by: "}${name}">
-      <div class="badge ${unlocked ? "" : "locked"}">${icon}</div>
-      <div class="bname ${unlocked ? "on" : ""}">${name}</div>
-    </div>`;
-  }).join("");
-
-  return `<div class="shelf">
-    <div class="shelfhead">
-      <span class="label">Your library</span>
-      <span class="sub">Every description you check adds a book to your shelf (${done}/${S.order.length}). Unlock items for your library along the way.</span>
-      <span class="sub right">Items unlocked: ${S.badges.size}/${BADGES.length}</span>
-    </div>
-    <div class="rowb"><div class="books">${books}</div><div style="flex:1"></div>${badges}</div>
-  </div>`;
-}
 
 export function shownInfo(id) {
   return S.cond === "types"

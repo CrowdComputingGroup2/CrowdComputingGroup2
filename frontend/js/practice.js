@@ -2,7 +2,7 @@ import { S } from "./state.js";
 import { CHECK } from "./data.js";
 import { LANG, params } from "./config.js";
 import { persist, restore, paintSaveState } from "./storage.js";
-import { askText, esc, typeName, showZoom, setupZoom, shelfHTML } from "./utils.js";
+import { askText, esc, typeName, showZoom, setupZoom } from "./utils.js";
 import { updateStatus } from "./db.js";
 
 restore();
@@ -70,7 +70,6 @@ startButton.addEventListener("click", async () => {
 });
 
 document.getElementById("imgbox").addEventListener("click", () => showZoom(CHECK.img));
-document.getElementById("app").insertAdjacentHTML("beforeend", shelfHTML());
 document.getElementById("app").insertAdjacentHTML("beforeend", '<div id="zoom" class="zoom"><img id="zoomImg" alt=""></div>');
 
 setupZoom();
