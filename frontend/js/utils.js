@@ -1,6 +1,6 @@
 import { KEY_ROWS, MIN_WHY_WORDS } from "./config.js";
 import { ERROR_TYPES } from "./data.js";
-import { S, BADGES } from "./state.js";
+import { S } from "./state.js";
 
 export const esc = value => String(value).replace(/[&<>"]/g, char =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[char])

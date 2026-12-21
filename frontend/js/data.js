@@ -21,20 +21,21 @@ export const ERROR_TYPES = [
 export const MISSING_TYPES = ["omission", "transcription", "other"];
 export const SPAN_TYPES = ["hallucination", "attribute", "transcription", "other"];
 
-const imageId = check.image_id; 
-const sample = await getSample(imageId);
+export async function loadCheck(token) {
+    const sample = await getSample(check.image_id, token);
 
-export const CHECK = {
-  img: sample.image_file,
-  text: sample.alt_text,
-  text_en: sample.alt_text_en_machine,
-  options: check.options,
-  questions: check.questions,
-}; 
+    return {
+        img: sample.image_file,
+        text: sample.alt_text,
+        text_en: sample.alt_text_en_machine,
+        options: check.options,
+        questions: check.questions,
+    };
+}
 
-export async function loadItems() {
+export async function loadItems(token) {
     const samples = await Promise.all(
-        GROUND_TRUTH.map(item_id => getSample(item_id))
+        GROUND_TRUTH.map(item_id => getSample(item_id, token))
     );
 
     return samples.map(sample => ({

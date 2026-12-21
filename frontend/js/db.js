@@ -14,18 +14,23 @@ const supabase = createClient(
     import.meta.env.VITE_SUPABASE_KEY
 );
 
-export async function getSample(item_id) {
+export async function getSample(item_id, token) {
     const { data, error } = await supabase.functions.invoke(
-        'samples', {
+        'samples',
+        {
             body: {
                 action: 'get',
-                item_id
-            }});
+                item_id,
+                token
+            }
+        }
+    );
 
     if (error) {
         console.error("Get sample error:", error);
         throw error;
     }
+
     return data.data;
 }
 
@@ -119,23 +124,31 @@ export async function getTrueCounts(sampleIds) {
     return data;
 }
 
-export async function updateStatus(status) {
-    const token = localStorage.getItem('fbw_participant_token');
+export async function updateStatus(token, status) {
+    console.log("Token exists:", !!token);
+    console.log("Token length:", token?.length);
+    console.log("Token format:", /^[a-f0-9]{64}$/.test(token || ""));
+    console.log("Status:", status);
+
     const { data, error } = await supabase.functions.invoke(
-        'participants',
-        {
+        'participants', {
             body: {
                 action: 'update',
                 token,
                 status
-            }
-        }
-    );
+            }});
 
     if (error) {
         console.error('Update error:', error);
+        if (error.context) {
+            console.error(
+                "Server response:",
+                await error.context.clone().text()
+            );
+        }
         throw error;
     }
+
     return data;
 }
 

@@ -1,11 +1,14 @@
 import { S } from "./state.js";
-import { CHECK } from "./data.js";
+import { loadCheck } from "./data.js";
 import { LANG, params } from "./config.js";
 import { persist, restore, paintSaveState } from "./storage.js";
 import { askText, esc, typeName, showZoom, setupZoom } from "./utils.js";
 import { updateStatus } from "./db.js";
 
 restore();
+
+const CHECK = await loadCheck(S.token);
+
 const image = document.getElementById("practiceImg");
 image.src = CHECK.img;
 document.getElementById("practiceText").textContent = LANG === "en" ? CHECK.text_en : CHECK.text;
@@ -64,7 +67,7 @@ startButton.addEventListener("click", async () => {
   S.screen = "task";
   S.i = 0;
   S.start = Date.now();
-  await updateStatus("started");
+  await updateStatus(S.token, "started");
   persist();
   window.location.href = "task.html" + location.search;
 });

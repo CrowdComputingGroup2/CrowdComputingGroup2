@@ -1,7 +1,4 @@
 import { params, CONDITIONS } from "./config.js";
-import { loadItems } from "./data.js";
-
-const ITEMS = await loadItems();
 
 export const hashStr = str => {
   let h = 0;
@@ -35,42 +32,32 @@ export const S = {
   sel: null,
   dragFrom: null,
   totalMarks: 0,
-  badges: new Set(),
   missing: false,
   draft: null,
   finished: null,
   n_samples: 5, 
 };
 
-const h = hashStr(S.pid);
-const ids = ITEMS.map(x => x.id);
-const k = h % ids.length;
+export async function initializeSamples() {
+    const { loadItems } = await import("./data.js");
+    const items = await loadItems(S.token);
 
-const orderedIds = ids.slice(k).concat(ids.slice(0, k));
-S.order = orderedIds.slice(0, S.n_samples);
+    const h = hashStr(S.pid);
+    const ids = items.map(x => x.id);
+    const k = h % ids.length;
 
-const requestedCondition = params.get("cond");
+    const orderedIds = ids.slice(k).concat(ids.slice(0, k));
+    S.order = orderedIds.slice(0, S.n_samples);
 
-S.cond = requestedCondition in CONDITIONS
-  ? requestedCondition
-  : (Math.floor(h / ids.length) % 2 ? "types" : "none");
+    const requestedCondition = params.get("cond");
 
-export const BADGES = [
-  ["first", "📕", "First error marked", () => S.totalMarks >= 1],
-  ["onedesc", "🪴", "First description checked", () => S.i >= 1 || location.pathname.endsWith("final.html")],
-  ["three", "🕯️", "3 descriptions checked", () => S.i >= 3 || location.pathname.endsWith("final.html")],
-  ["missing", "🔍", "Spotted something missing", () => Object.values(S.marks).flat().some(m => m.span === null)],
-  ["done", "🐈", "All descriptions checked", () => location.pathname.endsWith("final.html")]
-];
+    S.cond = requestedCondition in CONDITIONS
+        ? requestedCondition
+        : (Math.floor(h / ids.length) % 2 ? "types" : "none");
 
-export function checkBadges() {
-  for (const [key, icon, name, test] of BADGES) {
-    if (!S.badges.has(key) && test()) {
-      S.badges.add(key);
-      toast(`${icon}  Unlocked: ${name}`);
-    }
-  }
+    return items;
 }
+
 
 function toast(message) {
   const element = document.getElementById("toast");

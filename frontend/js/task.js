@@ -1,16 +1,15 @@
-import { S, checkBadges, hashStr } from "./state.js";
-import { loadItems, ERROR_TYPES, MISSING_TYPES, SPAN_TYPES } from "./data.js";
-import { LANG, params, MIN_ITEM_MS, MIN_WHY_WORDS } from "./config.js";
+import { S, hashStr } from "./state.js";
+import { loadItems, ERROR_TYPES, SPAN_TYPES } from "./data.js";
+import { LANG, MIN_WHY_WORDS } from "./config.js";
 import { persist, restore, paintSaveState, setupPersistenceListeners } from "./storage.js";
 import { esc, tokenize, range, typeName, rationaleProblem, quotaText, shownInfo, showZoom, setupZoom } from "./utils.js";
 import { addParticipantSample, updateStatus, getTrueCounts, completeParticipantSample, addParticipantErrors, setFirstErrorTime } from "./db.js";
 import { setupImageSelection } from "./imageSelection.js";
 
-
 restore();
 setupPersistenceListeners();
 
-const ITEMS = await loadItems();
+const ITEMS = await loadItems(S.token);
 const ids = ITEMS.map(item => item.id);
 const k = hashStr(S.pid) % ids.length;
 const rotated = ids.slice(k).concat(ids.slice(0, k));
@@ -200,7 +199,6 @@ saveButton.addEventListener("click", async () => {
   firstError = true; 
   imageSelection.stop();
   imageSelection.clear();
-  checkBadges();
   persist();
   resetValues();
 });
@@ -270,9 +268,8 @@ nextButton.addEventListener("click", async () => {
   await completeParticipantSample(S.token, itemId);
   if (S.i >= S.n_samples) {
     S.finished = new Date().toISOString();
-    checkBadges();
     persist();
-    await updateStatus("completed");
+    await updateStatus(S.token, "completed");
     window.location.href = "final.html" + location.search;
   } else {
     persist();

@@ -13,7 +13,6 @@ function snapshot() {
     study: S.study,
     session: S.session,
     savedAt: new Date().toISOString(),
-    badges: [...S.badges],
     elapsed: S.start ? Date.now() - S.start : 0
   };
   for (const field of SAVED_FIELDS) output[field] = S[field];
@@ -73,7 +72,6 @@ export function restore() {
     for (const field of SAVED_FIELDS) {
       if (field in saved) S[field] = saved[field];
     }
-    S.badges = new Set(saved.badges || []);
     S.start = Date.now() - (saved.elapsed || 0);
     return true;
   } catch {
