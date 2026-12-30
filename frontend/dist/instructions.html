@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fluent but Wrong – Instructions</title>
+  <script type="module" crossorigin src="/CrowdComputingGroup2/assets/instructions-Ljz5DbZX.js"></script>
+  <link rel="modulepreload" crossorigin href="/CrowdComputingGroup2/assets/rolldown-runtime-K-lb0aDH.js">
+  <link rel="modulepreload" crossorigin href="/CrowdComputingGroup2/assets/storage-BkrzmguK.js">
+  <link rel="modulepreload" crossorigin href="/CrowdComputingGroup2/assets/data-C6LTnoYC.js">
+  <link rel="stylesheet" crossorigin href="/CrowdComputingGroup2/assets/storage-vrE3oacD.css">
+</head>
+<body>
+  <main id="app">
+    <div class="card">
+      <h1>How it works</h1>
+      <ol>
+        <li>Look at the image on the left. Click it to zoom in.</li>
+        <li>Read the description on the right. When you find a mistake, <b>click the word</b>, or <b>drag across several words</b> to select a whole phrase.</li>
+        <li>Choose what kind of mistake it is and explain briefly <b>why</b> it is wrong.</li>
+        <li>If something important in the image is <b>not described at all</b>, or text is left out of a quote, use the “Something is missing” button.</li>
+        <li>Click “Done with this description” when you have found everything you can.</li>
+      </ol>
+      <h2>Kinds of mistakes</h2>
+      <div class="types" id="types"></div>
+      <p class="muted">Not every description has mistakes in every category. Old spelling in the book itself (e.g. “Gezigt”) is not a mistake.</p>
+      <p style="margin-top:18px"><label><input type="checkbox" id="pledge"> I confirm that I will do this task myself, <b>without ChatGPT or any other AI tool</b>.</label></p>
+      <p><button class="primary" id="go" disabled>Continue to a short practice question</button></p>
+    </div>
+  </main>
+  <div class="toast" id="toast"></div>
+</body>
+</html>
